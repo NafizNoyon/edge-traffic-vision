@@ -1,0 +1,32 @@
+﻿# Baseline road-object inference configuration
+
+model:
+  weights: models/checkpoints/yolo26n.pt
+  device: cpu
+  image_size: 640
+
+inference:
+  confidence_threshold: 0.25
+  iou_threshold: 0.45
+  max_detections: 300
+  save_images: true
+  save_labels: true
+  save_confidence: true
+
+output:
+  project_directory: reports/baseline
+  run_name: yolo26n_coco
+
+road_classes:
+  0: person
+  1: bicycle
+  2: car
+  3: motorcycle
+  5: bus
+  7: truck
+  9: traffic_light
+  11: stop_sign
+
+benchmark:
+  warmup_runs: 5
+  timed_runs: 30
