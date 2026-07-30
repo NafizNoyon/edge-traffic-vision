@@ -67,3 +67,11 @@ reports/metrics/*
 *.trt
 *.ckpt
 *.weights
+
+# Baseline inference outputs
+reports/baseline/
+
+# Python packaging artifacts
+*.egg-info/
+build/
+dist/

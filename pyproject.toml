@@ -1,4 +1,4 @@
-﻿[build-system]
+[build-system]
 requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
@@ -8,9 +8,40 @@ version = "0.1.0"
 description = "Edge-oriented traffic sign and road-object detection system."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
+authors = [
+    { name = "Nafiz Noyon" }
+]
+keywords = [
+    "computer-vision",
+    "object-detection",
+    "edge-ai",
+    "traffic-sign-detection",
+    "onnx",
+    "tensorrt"
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+dependencies = [
+    "torch>=2.13,<2.14",
+    "torchvision>=0.28,<0.29",
+    "ultralytics==8.4.112",
+    "opencv-python>=5.0,<6.0",
+    "numpy>=2.4,<3.0",
+    "pandas>=2.3,<3.0",
+    "PyYAML>=6.0,<7.0",
+    "onnx>=1.22,<2.0",
+    "onnxruntime>=1.28,<2.0"
+]
+
+[project.scripts]
+edge-traffic-baseline = "edge_traffic_vision.inference.baseline:main"
 
 [tool.setuptools]
-package-dir = {"" = "src"}
+package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
