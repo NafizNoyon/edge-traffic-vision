@@ -9,7 +9,6 @@ from typing import Any
 import yaml
 from ultralytics import YOLO
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 

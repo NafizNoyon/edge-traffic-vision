@@ -1,4 +1,4 @@
-﻿# Edge Traffic Vision
+# Edge Traffic Vision
 
 An edge-oriented computer vision system for detecting traffic signs, pedestrians, vehicles, and other road objects from images and videos.
 
@@ -29,3 +29,9 @@ The next milestone is baseline inference using a pretrained lightweight detector
 ## Planned Technology Stack
 
 Python, OpenCV, PyTorch, Ultralytics, NumPy, Pandas, ONNX, ONNX Runtime, TensorRT, Docker, and GitHub Actions.
+
+## Benchmarking
+
+The project includes a reproducible repeated-run inference benchmark.
+
+See [CPU Inference Benchmark](docs/inference_benchmark.md) for the methodology, limitations, reproduction command, and current local CPU result.

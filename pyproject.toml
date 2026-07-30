@@ -39,6 +39,7 @@ dependencies = [
 
 [project.scripts]
 edge-traffic-baseline = "edge_traffic_vision.inference.baseline:main"
+edge-traffic-benchmark = "edge_traffic_vision.evaluation.benchmark:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

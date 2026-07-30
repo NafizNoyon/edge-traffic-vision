@@ -1,0 +1,35 @@
+# Scientific CPU inference benchmark configuration
+
+model:
+  weights: models/checkpoints/yolo26n.pt
+  device: cpu
+  image_size: 640
+
+input:
+  source: data/external/smoke/bus.jpg
+
+inference:
+  confidence_threshold: 0.25
+  iou_threshold: 0.45
+  max_detections: 300
+
+road_classes:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 5
+  - 7
+  - 9
+  - 11
+
+benchmark:
+  warmup_runs: 5
+  timed_runs: 30
+  save_predictions: false
+  verbose: false
+
+output:
+  directory: reports/metrics
+  json_filename: cpu_inference_benchmark.json
+  csv_filename: cpu_inference_benchmark.csv
