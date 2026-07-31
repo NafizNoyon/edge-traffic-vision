@@ -1,37 +1,96 @@
 # Edge Traffic Vision
 
-An edge-oriented computer vision system for detecting traffic signs, pedestrians, vehicles, and other road objects from images and videos.
+Edge Traffic Vision is an edge-oriented computer vision project for detecting
+traffic signs, pedestrians, vehicles, and other road objects from images and
+videos.
+
+The repository emphasizes reproducibility, automated validation, measurable
+performance, and deployment-oriented engineering.
 
 ## Project Goals
 
-- Fine-tune a lightweight object detection model
+- Fine-tune a lightweight object-detection model
 - Measure precision, recall, AP50, AP50-95, and mAP
 - Generate confusion matrices and class-wise analysis
-- Test low-light, blur, and noise robustness
-- Benchmark inference latency and FPS
+- Evaluate low-light, blur, and noise robustness
+- Benchmark inference latency and throughput
 - Export models to ONNX
-- Perform TensorRT optimization on an NVIDIA GPU environment
-- Package the inference pipeline using Docker
+- Evaluate accelerated inference backends
+- Package the inference workflow using Docker
 
-## Current Environment
+## Current Capabilities
 
-- Operating System: Windows 11
-- Python: 3.12
-- Framework: PyTorch and Ultralytics
-- Local Device: CPU
-- Deployment Runtime: ONNX Runtime
+- Config-driven Ultralytics baseline inference
+- Repeated CPU inference benchmarking
+- JSON and CSV benchmark reports
+- Ruff linting and Pytest regression tests
+- GitHub Actions continuous integration
+- Structured dataset lifecycle directories
+- Config-driven YOLO dataset validation
+- Image readability and minimum-resolution checks
+- Image-label pairing and duplicate-stem detection
+- YOLO syntax, class, coordinate, dimension, and duplicate checks
+- Atomic JSON and CSV dataset-quality reports
+- Dataset validation CLI with documented exit codes
 
-## Development Status
+## Dataset Validation
 
-Project environment and repository structure completed.
-The next milestone is baseline inference using a pretrained lightweight detector.
+Run the validator with:
 
-## Planned Technology Stack
+```powershell
+edge-traffic-dataset-check --config configs/dataset_validation.yaml
+```
 
-Python, OpenCV, PyTorch, Ultralytics, NumPy, Pandas, ONNX, ONNX Runtime, TensorRT, Docker, and GitHub Actions.
+Exit codes:
+
+- `0`: validation completed without a blocking failure
+- `1`: dataset errors were found and `fail_on_error` is enabled
+- `2`: configuration, filesystem, YAML, or runtime error
+
+Generated reports:
+
+```text
+reports/dataset_validation/validation_report.json
+reports/dataset_validation/validation_issues.csv
+```
+
+Generated reports are excluded from Git.
+
+See [Dataset Validation](docs/dataset_validation.md) for configuration,
+validation rules, reports, limitations, and reproduction commands.
 
 ## Benchmarking
 
 The project includes a reproducible repeated-run inference benchmark.
 
-See [CPU Inference Benchmark](docs/inference_benchmark.md) for the methodology, limitations, reproduction command, and current local CPU result.
+See [CPU Inference Benchmark](docs/inference_benchmark.md) for the methodology,
+limitations, reproduction command, and current local CPU result.
+
+## Current Environment
+
+- Operating system: Windows 11
+- Python: 3.12
+- Frameworks: PyTorch and Ultralytics
+- Local execution device: CPU
+- Deployment runtime target: ONNX Runtime
+
+## Development Status
+
+Completed milestones:
+
+1. Repository and packaging foundation
+2. Baseline inference pipeline
+3. Reproducible CPU benchmarking
+4. Automated tests and GitHub Actions CI
+5. Dataset lifecycle and validation pipeline
+
+Current milestone:
+
+```text
+dataset ingestion -> validation -> cleaning -> splitting -> training
+```
+
+## Planned Technology Stack
+
+Python, OpenCV, PyTorch, Ultralytics, NumPy, Pandas, ONNX, ONNX Runtime,
+TensorRT, Docker, and GitHub Actions.
