@@ -32,6 +32,42 @@ performance, and deployment-oriented engineering.
 - YOLO syntax, class, coordinate, dimension, and duplicate checks
 - Atomic JSON and CSV dataset-quality reports
 - Dataset validation CLI with documented exit codes
+- Deterministic BDD100K pilot selection
+- Strict BDD100K Detection 2020 annotation parsing
+- Native BDD100K-to-YOLO class and box conversion
+- Transactional image, label, and manifest writing with rollback
+- Dataset ingestion CLI with dry-run and overwrite modes
+
+## Dataset Ingestion
+
+Verify the complete ingestion plan without writing files:
+
+```powershell
+edge-traffic-ingest `
+    --config configs/dataset_ingestion.yaml `
+    --dry-run
+```
+
+Execute the deterministic pilot ingestion:
+
+```powershell
+edge-traffic-ingest `
+    --config configs/dataset_ingestion.yaml
+```
+
+Images, YOLO labels, and the CSV manifest are written transactionally. Existing
+outputs are rejected unless the `--overwrite` option is provided.
+
+Validate the generated dataset with:
+
+```powershell
+edge-traffic-dataset-check `
+    --config configs/dataset_validation_cleaned.yaml
+```
+
+See [BDD100K Dataset Ingestion](docs/dataset_ingestion.md) for source
+directories, class mappings, transaction behavior, outputs, validation, and
+current limitations.
 
 ## Dataset Validation
 
@@ -83,11 +119,12 @@ Completed milestones:
 3. Reproducible CPU benchmarking
 4. Automated tests and GitHub Actions CI
 5. Dataset lifecycle and validation pipeline
+6. Deterministic BDD100K ingestion workflow
 
 Current milestone:
 
 ```text
-dataset ingestion -> validation -> cleaning -> splitting -> training
+real BDD100K pilot ingestion -> generated-dataset audit -> model training
 ```
 
 ## Planned Technology Stack

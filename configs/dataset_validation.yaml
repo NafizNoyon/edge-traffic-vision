@@ -7,8 +7,7 @@ dataset:
   images_directory: data/raw/images
   labels_directory: data/raw/annotations
   matching_strategy: filename_stem
-  class_count: null
-
+  class_count: 10
 validation:
   require_label_for_each_image: true
   require_image_for_each_label: true

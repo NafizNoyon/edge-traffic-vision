@@ -2,14 +2,13 @@ from __future__ import annotations
 
 import csv
 import json
-import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from io import StringIO
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 from edge_traffic_vision.data.engine import DatasetValidationResult
+from edge_traffic_vision.data.filesystem import atomic_write_text
 from edge_traffic_vision.data.issues import ValidationIssue
 from edge_traffic_vision.data.validator import DatasetValidationConfig
 
@@ -228,35 +227,6 @@ def _validated_output_path(
     return output_directory / filename
 
 
-def _atomic_write_text(
-    path: Path,
-    content: str,
-) -> None:
-    path.parent.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    with NamedTemporaryFile(
-        mode="w",
-        encoding="utf-8",
-        newline="",
-        dir=path.parent,
-        prefix=f".{path.name}.",
-        suffix=".tmp",
-        delete=False,
-    ) as temporary_file:
-        temporary_file.write(content)
-        temporary_file.flush()
-        os.fsync(temporary_file.fileno())
-        temporary_path = Path(temporary_file.name)
-
-    try:
-        temporary_path.replace(path)
-    finally:
-        temporary_path.unlink(missing_ok=True)
-
-
 def write_validation_reports(
     result: DatasetValidationResult,
     config: DatasetValidationConfig,
@@ -292,11 +262,11 @@ def write_validation_reports(
         + "\n"
     )
 
-    _atomic_write_text(
+    atomic_write_text(
         json_path,
         json_content,
     )
-    _atomic_write_text(
+    atomic_write_text(
         csv_path,
         _render_issue_csv(result),
     )
