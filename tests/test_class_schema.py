@@ -28,20 +28,25 @@ def _base_schema() -> dict[str, Any]:
             9: "traffic_sign",
         },
         "source_mapping": {
-            "person": 0,
+            "pedestrian": 0,
             "rider": 1,
             "car": 2,
             "truck": 3,
             "bus": 4,
             "train": 5,
-            "motor": 6,
-            "bike": 7,
+            "motorcycle": 6,
+            "bicycle": 7,
             "traffic light": 8,
             "traffic sign": 9,
         },
         "policy": {
             "preserve_native_categories": True,
             "unknown_category": "error",
+            "ignored_source_categories": [
+                "other person",
+                "other vehicle",
+                "trailer",
+            ],
         },
     }
 
@@ -87,10 +92,15 @@ def test_load_class_schema_returns_expected_values(
         "traffic_light",
         "traffic_sign",
     )
-    assert schema.source_mapping["motor"] == 6
-    assert schema.source_mapping["bike"] == 7
+    assert schema.source_mapping["motorcycle"] == 6
+    assert schema.source_mapping["bicycle"] == 7
     assert schema.policy.preserve_native_categories is True
     assert schema.policy.unknown_category == "error"
+    assert schema.policy.ignored_source_categories == (
+        "other person",
+        "other vehicle",
+        "trailer",
+    )
 
 
 def test_missing_schema_raises_file_not_found(
@@ -180,7 +190,7 @@ def test_invalid_source_mapping_target_is_rejected(
     tmp_path: Path,
 ) -> None:
     raw_schema = _base_schema()
-    raw_schema["source_mapping"]["motor"] = 10
+    raw_schema["source_mapping"]["motorcycle"] = 10
     schema_path = _write_schema(tmp_path, raw_schema)
 
     with pytest.raises(
@@ -208,8 +218,8 @@ def test_uppercase_source_category_is_rejected(
     tmp_path: Path,
 ) -> None:
     raw_schema = _base_schema()
-    raw_schema["source_mapping"]["Person"] = (
-        raw_schema["source_mapping"].pop("person")
+    raw_schema["source_mapping"]["Pedestrian"] = (
+        raw_schema["source_mapping"].pop("pedestrian")
     )
     schema_path = _write_schema(tmp_path, raw_schema)
 
@@ -244,5 +254,67 @@ def test_unsupported_unknown_category_policy_is_rejected(
     with pytest.raises(
         ValueError,
         match="policy.unknown_category",
+    ):
+        load_class_schema(schema_path)
+
+def test_ignored_source_categories_must_be_a_list(
+    tmp_path: Path,
+) -> None:
+    raw_schema = _base_schema()
+    raw_schema["policy"]["ignored_source_categories"] = "trailer"
+    schema_path = _write_schema(tmp_path, raw_schema)
+
+    with pytest.raises(
+        TypeError,
+        match="policy.ignored_source_categories",
+    ):
+        load_class_schema(schema_path)
+
+
+def test_duplicate_ignored_source_category_is_rejected(
+    tmp_path: Path,
+) -> None:
+    raw_schema = _base_schema()
+    raw_schema["policy"]["ignored_source_categories"] = [
+        "trailer",
+        "trailer",
+    ]
+    schema_path = _write_schema(tmp_path, raw_schema)
+
+    with pytest.raises(
+        ValueError,
+        match="duplicate entries",
+    ):
+        load_class_schema(schema_path)
+
+
+def test_uppercase_ignored_source_category_is_rejected(
+    tmp_path: Path,
+) -> None:
+    raw_schema = _base_schema()
+    raw_schema["policy"]["ignored_source_categories"] = [
+        "Trailer",
+    ]
+    schema_path = _write_schema(tmp_path, raw_schema)
+
+    with pytest.raises(
+        ValueError,
+        match="lowercase text",
+    ):
+        load_class_schema(schema_path)
+
+
+def test_ignored_source_category_cannot_also_be_mapped(
+    tmp_path: Path,
+) -> None:
+    raw_schema = _base_schema()
+    raw_schema["policy"]["ignored_source_categories"] = [
+        "car",
+    ]
+    schema_path = _write_schema(tmp_path, raw_schema)
+
+    with pytest.raises(
+        ValueError,
+        match="must not also appear",
     ):
         load_class_schema(schema_path)

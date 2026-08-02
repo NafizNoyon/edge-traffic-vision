@@ -75,6 +75,12 @@ def convert_bdd100k_label(
             "BDD100K source category must use lowercase text."
         )
 
+    if label.category in schema.policy.ignored_source_categories:
+        raise ValueError(
+            "BDD100K category is configured to be ignored: "
+            f"{label.category}"
+        )
+
     if label.category not in schema.source_mapping:
         raise ValueError(
             f"Unknown BDD100K category: {label.category}"
@@ -122,6 +128,8 @@ def convert_bdd100k_frame(
             image_height=image_height,
         )
         for label in frame.labels
+        if label.category
+        not in schema.policy.ignored_source_categories
     )
 
 

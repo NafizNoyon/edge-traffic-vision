@@ -40,20 +40,25 @@ def _schema() -> ClassSchema:
             9: "traffic_sign",
         },
         source_mapping={
-            "person": 0,
+            "pedestrian": 0,
             "rider": 1,
             "car": 2,
             "truck": 3,
             "bus": 4,
             "train": 5,
-            "motor": 6,
-            "bike": 7,
+            "motorcycle": 6,
+            "bicycle": 7,
             "traffic light": 8,
             "traffic sign": 9,
         },
         policy=ClassSchemaPolicy(
             preserve_native_categories=True,
             unknown_category="error",
+            ignored_source_categories=(
+                "other person",
+                "other vehicle",
+                "trailer",
+            ),
         ),
     )
 
@@ -119,9 +124,9 @@ def test_convert_label_returns_expected_annotation() -> None:
 @pytest.mark.parametrize(
     ("source_category", "expected_class_id"),
     [
-        ("person", 0),
-        ("motor", 6),
-        ("bike", 7),
+        ("pedestrian", 0),
+        ("motorcycle", 6),
+        ("bicycle", 7),
         ("traffic sign", 9),
     ],
 )
@@ -145,7 +150,7 @@ def test_convert_frame_preserves_annotation_order() -> None:
         attributes={},
         labels=(
             _label(category="car", label_id="car-1"),
-            _label(category="person", label_id="person-1"),
+            _label(category="pedestrian", label_id="person-1"),
         ),
     )
 
@@ -408,4 +413,42 @@ def test_non_normalized_yolo_coordinates_are_rejected(
                     height=values["height"],
                 )
             ]
+        )
+
+def test_convert_frame_skips_explicitly_ignored_categories() -> None:
+    frame = Bdd100kDetectionFrame(
+        name="sample.jpg",
+        attributes={},
+        labels=(
+            _label(category="car", label_id="car-1"),
+            _label(category="trailer", label_id="ignored-1"),
+            _label(category="pedestrian", label_id="person-1"),
+        ),
+    )
+
+    converted = convert_bdd100k_frame(
+        frame,
+        _schema(),
+        image_width=400,
+        image_height=300,
+    )
+
+    assert tuple(
+        item.source_label_id for item in converted
+    ) == ("car-1", "person-1")
+    assert tuple(
+        item.annotation.class_id for item in converted
+    ) == (2, 0)
+
+
+def test_direct_conversion_rejects_ignored_category() -> None:
+    with pytest.raises(
+        ValueError,
+        match="configured to be ignored",
+    ):
+        convert_bdd100k_label(
+            _label(category="trailer"),
+            _schema(),
+            image_width=400,
+            image_height=300,
         )

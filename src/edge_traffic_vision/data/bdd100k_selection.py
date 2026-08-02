@@ -71,6 +71,9 @@ def _frame_class_ids(
     class_ids: set[int] = set()
 
     for label in frame.labels:
+        if label.category in schema.policy.ignored_source_categories:
+            continue
+
         if label.category not in schema.source_mapping:
             raise ValueError(
                 "Unknown BDD100K category "
