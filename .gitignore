@@ -89,3 +89,11 @@ dist/
 reports/dataset_validation/**
 !reports/dataset_validation/**/
 !reports/dataset_validation/**/.gitkeep
+
+# Dataset ingestion outputs
+data/metadata/ingestion_manifest.csv
+
+# Cleaned dataset validation outputs
+reports/dataset_validation_cleaned/**
+!reports/dataset_validation_cleaned/**/
+!reports/dataset_validation_cleaned/**/.gitkeep
