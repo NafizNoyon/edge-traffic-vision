@@ -42,6 +42,7 @@ edge-traffic-ingest = "edge_traffic_vision.data.ingestion_cli:main"
 edge-traffic-baseline = "edge_traffic_vision.inference.baseline:main"
 edge-traffic-benchmark = "edge_traffic_vision.evaluation.benchmark:main"
 edge-traffic-dataset-check = "edge_traffic_vision.data.cli:main"
+edge-traffic-train = "edge_traffic_vision.training_cli:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

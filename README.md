@@ -37,6 +37,7 @@ performance, and deployment-oriented engineering.
 - Native BDD100K-to-YOLO class and box conversion
 - Transactional image, label, and manifest writing with rollback
 - Dataset ingestion CLI with dry-run and overwrite modes
+- Versioned training-readiness reports and CPU smoke-training CLI
 
 ## Dataset Ingestion
 
@@ -68,6 +69,23 @@ edge-traffic-dataset-check `
 See [BDD100K Dataset Ingestion](docs/dataset_ingestion.md) for source
 directories, class mappings, transaction behavior, outputs, validation, and
 current limitations.
+
+## Training Readiness
+
+Generate dataset-readiness reports without starting training:
+
+    edge-traffic-train --config configs/training_smoke.yaml --preflight-only
+
+Run the verified one-epoch CPU smoke workflow:
+
+    edge-traffic-train --config configs/training_smoke.yaml
+
+The current pilot is technically runnable but severely imbalanced.
+Smoke-run metrics verify the training pipeline and must not be treated
+as final model-performance measurements.
+
+See [Training Readiness and CPU Smoke Training](docs/training.md) for
+configuration, generated reports, verified results, and limitations.
 
 ## Dataset Validation
 
@@ -120,11 +138,12 @@ Completed milestones:
 4. Automated tests and GitHub Actions CI
 5. Dataset lifecycle and validation pipeline
 6. Deterministic BDD100K ingestion workflow
+7. Training-readiness reporting and CPU smoke training
 
 Current milestone:
 
 ```text
-real BDD100K pilot ingestion -> generated-dataset audit -> model training
+balanced pilot sampling -> baseline fine-tuning -> model evaluation
 ```
 
 ## Planned Technology Stack

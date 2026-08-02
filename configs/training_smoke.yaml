@@ -1,0 +1,27 @@
+version: 1
+
+model:
+  weights: yolo11n.pt
+  task: detect
+
+dataset:
+  yaml: configs/bdd100k_pilot.yaml
+
+training:
+  epochs: 1
+  image_size: 320
+  batch_size: 4
+  device: cpu
+  workers: 0
+  fraction: 0.02
+  seed: 42
+  deterministic: true
+  amp: false
+  cache: false
+  validate: false
+  plots: false
+
+output:
+  project_directory: reports/training
+  run_name: cpu_smoke
+  exist_ok: false

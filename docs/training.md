@@ -1,0 +1,132 @@
+# Training Readiness and CPU Smoke Training
+
+This document describes the reproducible training-readiness analysis and
+CPU smoke-training workflow for the deterministic BDD100K pilot dataset.
+
+## Purpose
+
+The workflow verifies that:
+
+- the YOLO dataset structure is complete
+- image and label stems match
+- YOLO annotation rows are syntactically valid
+- class IDs and normalized coordinates are valid
+- per-split and combined class distributions are measurable
+- generated reports and model artifacts remain outside version control
+- the configured Ultralytics training command completes end to end
+
+The smoke run confirms pipeline functionality. It is not a model-quality
+benchmark.
+
+## Dataset Configuration
+
+Dataset descriptor:
+
+    configs/bdd100k_pilot.yaml
+
+Generated dataset root:
+
+    data/interim/cleaned
+
+The validated pilot contains:
+
+- 2,000 training images
+- 500 validation images
+- 46,009 combined annotations
+- 10 canonical road-object classes
+
+## Readiness Preflight
+
+Generate reports without starting training:
+
+    edge-traffic-train --config configs/training_smoke.yaml --preflight-only
+
+Generated reports:
+
+    reports/training/readiness_report.json
+    reports/training/class_distribution.csv
+
+The JSON report records the environment, configuration, dataset summary,
+split statistics, class distribution, imbalance ratio, and warnings.
+
+## CPU Smoke Training
+
+Run the configured one-epoch CPU smoke workflow:
+
+    edge-traffic-train --config configs/training_smoke.yaml
+
+Current smoke configuration:
+
+- model: YOLO11n
+- device: CPU
+- epochs: 1
+- image size: 320
+- batch size: 4
+- workers: 0
+- training fraction: 0.02
+- deterministic seed: 42
+- AMP: disabled
+- cache: disabled
+
+## Verified Local Smoke Result
+
+The verified local run used 40 training images and the complete
+500-image validation split.
+
+Observed result:
+
+- workflow duration: approximately 57 seconds
+- completed epochs: 1
+- last checkpoint size: approximately 5.17 MB
+- best checkpoint size: approximately 5.17 MB
+- training images scanned: 40
+- validation images scanned: 500
+
+Generated run artifacts:
+
+    reports/training/cpu_smoke/args.yaml
+    reports/training/cpu_smoke/results.csv
+    reports/training/cpu_smoke/weights/best.pt
+    reports/training/cpu_smoke/weights/last.pt
+
+## Interpretation
+
+The smoke-run metrics must not be presented as final model performance.
+Only one epoch and two percent of the training split were used.
+
+The current pilot is severely imbalanced. Combined annotation counts
+include 25,052 cars but only 5 trains. The readiness report therefore
+emits rare-class and severe-class-imbalance warnings.
+
+Meaningful baseline training requires a revised sampling policy or a
+larger dataset with substantially better rare-class representation.
+
+## Generated-Artifact Policy
+
+Training reports, checkpoints, downloaded weights, and dataset cache
+files are excluded from Git.
+
+The repository tracks only source code, tests, dataset descriptors,
+training configuration, documentation, and directory placeholders.
+
+## Validation Commands
+
+Run training tests:
+
+    python -m pytest tests/test_training.py -q
+
+Run the complete test suite:
+
+    python -m pytest -q
+
+Run source-quality checks:
+
+    python -m ruff check src tests
+
+## Current Limitations
+
+- The pilot is not balanced enough for meaningful class-wise metrics.
+- The train class has only five combined annotations.
+- Readiness analysis currently supports YOLO detection labels.
+- Initial model downloading requires network access.
+- The smoke configuration is intended only for pipeline verification.
