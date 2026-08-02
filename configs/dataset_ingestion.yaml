@@ -1,0 +1,37 @@
+# BDD100K dataset ingestion configuration
+
+version: 1
+
+source:
+  dataset: bdd100k
+  task: object_detection
+  format: bdd100k_json
+  train_images_directory: data/raw/bdd100k/images/100k/train
+  validation_images_directory: data/raw/bdd100k/images/100k/val
+  train_annotations_file: data/raw/bdd100k/labels/det_20/det_train.json
+  validation_annotations_file: data/raw/bdd100k/labels/det_20/det_val.json
+
+selection:
+  mode: pilot
+  strategy: class_coverage_then_seeded_random
+  random_seed: 42
+  train_image_limit: 2000
+  validation_image_limit: 500
+  preserve_source_splits: true
+  require_all_classes: true
+
+schema:
+  path: configs/class_schema.yaml
+  class_count: 10
+  unknown_category: error
+
+output:
+  images_root: data/interim/cleaned/images
+  labels_root: data/interim/cleaned/labels
+  manifest_path: data/metadata/ingestion_manifest.csv
+
+policy:
+  image_transfer_mode: copy
+  overwrite_existing: false
+  verify_source_files: true
+  deterministic_selection: true

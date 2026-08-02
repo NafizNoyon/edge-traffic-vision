@@ -1,0 +1,33 @@
+# Canonical road-object class schema
+
+version: 1
+dataset: bdd100k
+class_count: 10
+
+classes:
+  0: person
+  1: rider
+  2: car
+  3: truck
+  4: bus
+  5: train
+  6: motorcycle
+  7: bicycle
+  8: traffic_light
+  9: traffic_sign
+
+source_mapping:
+  person: 0
+  rider: 1
+  car: 2
+  truck: 3
+  bus: 4
+  train: 5
+  motor: 6
+  bike: 7
+  "traffic light": 8
+  "traffic sign": 9
+
+policy:
+  preserve_native_categories: true
+  unknown_category: error

@@ -11,6 +11,16 @@ from edge_traffic_vision.data.validator import ValidationSettings
 
 
 @dataclass(frozen=True, slots=True)
+class ImageMetadata:
+    """Decoded image dimensions and channel count."""
+
+    path: Path
+    width: int
+    height: int
+    channels: int
+
+
+@dataclass(frozen=True, slots=True)
 class ImageValidationResult:
     """Validation result for one dataset image."""
 
@@ -66,6 +76,40 @@ def _decode_image(path: Path) -> np.ndarray | None:
     )
 
 
+def read_image_metadata(
+    path: str | Path,
+) -> ImageMetadata:
+    """Decode an image and return its dimensions and channel count."""
+    image_path = Path(path)
+
+    if not image_path.is_file():
+        raise FileNotFoundError(
+            f"Dataset image not found: {image_path}"
+        )
+
+    image = _decode_image(image_path)
+
+    if image is None:
+        raise ValueError(
+            "Dataset image could not be decoded or is corrupted: "
+            f"{image_path}"
+        )
+
+    height, width = image.shape[:2]
+    channels = (
+        1
+        if image.ndim == 2
+        else int(image.shape[2])
+    )
+
+    return ImageMetadata(
+        path=image_path,
+        width=width,
+        height=height,
+        channels=channels,
+    )
+
+
 def validate_image_file(
     path: str | Path,
     settings: ValidationSettings,
@@ -87,9 +131,9 @@ def validate_image_file(
             issues=(),
         )
 
-    image = _decode_image(image_path)
-
-    if image is None:
+    try:
+        metadata = read_image_metadata(image_path)
+    except ValueError:
         return ImageValidationResult(
             path=image_path,
             width=None,
@@ -106,12 +150,9 @@ def validate_image_file(
             ),
         )
 
-    height, width = image.shape[:2]
-    channels = (
-        1
-        if image.ndim == 2
-        else int(image.shape[2])
-    )
+    width = metadata.width
+    height = metadata.height
+    channels = metadata.channels
 
     issues: list[ValidationIssue] = []
 
