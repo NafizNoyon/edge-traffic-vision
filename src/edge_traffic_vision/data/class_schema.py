@@ -20,6 +20,7 @@ class ClassSchemaPolicy:
 
     preserve_native_categories: bool
     unknown_category: str
+    ignored_source_categories: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +59,36 @@ def _boolean(value: Any, name: str) -> bool:
     if not isinstance(value, bool):
         raise TypeError(f"'{name}' must be a boolean.")
     return value
+
+
+def _lowercase_text_sequence(
+    value: Any,
+    name: str,
+) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        raise TypeError(f"'{name}' must be a YAML list.")
+
+    items: list[str] = []
+    observed: set[str] = set()
+
+    for index, raw_item in enumerate(value):
+        item = _text(raw_item, f"{name}[{index}]")
+
+        if item != item.lower():
+            raise ValueError(
+                "Ignored source category names must use "
+                "lowercase text."
+            )
+
+        if item in observed:
+            raise ValueError(
+                f"'{name}' must not contain duplicate entries."
+            )
+
+        observed.add(item)
+        items.append(item)
+
+    return tuple(items)
 
 
 def _positive_int(value: Any, name: str) -> int:
@@ -187,6 +218,20 @@ def load_class_schema(schema_path: str | Path) -> ClassSchema:
         )
 
     policy = _mapping(root.get("policy"), "policy")
+    ignored_source_categories = _lowercase_text_sequence(
+        policy.get("ignored_source_categories", []),
+        "policy.ignored_source_categories",
+    )
+    overlapping_categories = set(source_mapping).intersection(
+        ignored_source_categories
+    )
+
+    if overlapping_categories:
+        categories = ", ".join(sorted(overlapping_categories))
+        raise ValueError(
+            "Ignored source categories must not also appear in "
+            f"source_mapping: {categories}."
+        )
 
     return ClassSchema(
         version=version,
@@ -204,5 +249,6 @@ def load_class_schema(schema_path: str | Path) -> ClassSchema:
                 "policy.unknown_category",
                 SUPPORTED_UNKNOWN_CATEGORY_POLICIES,
             ),
+            ignored_source_categories=ignored_source_categories,
         ),
     )

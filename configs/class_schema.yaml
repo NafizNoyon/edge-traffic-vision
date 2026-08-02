@@ -17,17 +17,21 @@ classes:
   9: traffic_sign
 
 source_mapping:
-  person: 0
+  pedestrian: 0
   rider: 1
   car: 2
   truck: 3
   bus: 4
   train: 5
-  motor: 6
-  bike: 7
+  motorcycle: 6
+  bicycle: 7
   "traffic light": 8
   "traffic sign": 9
 
 policy:
   preserve_native_categories: true
   unknown_category: error
+  ignored_source_categories:
+    - other person
+    - other vehicle
+    - trailer

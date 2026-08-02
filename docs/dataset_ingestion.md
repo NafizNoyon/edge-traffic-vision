@@ -29,7 +29,7 @@ The canonical class mapping is stored in:
 configs/class_schema.yaml
 ```
 
-The ten classes are:
+The ten canonical classes are:
 
 ```text
 0 person
@@ -43,6 +43,31 @@ The ten classes are:
 8 traffic_light
 9 traffic_sign
 ```
+
+BDD100K Detection 2020 source categories are normalized as:
+
+```text
+pedestrian    -> person
+rider         -> rider
+car           -> car
+truck         -> truck
+bus           -> bus
+train         -> train
+motorcycle    -> motorcycle
+bicycle       -> bicycle
+traffic light -> traffic_light
+traffic sign  -> traffic_sign
+```
+
+The following ambiguous source categories are explicitly ignored:
+
+```text
+other person
+other vehicle
+trailer
+```
+
+Any other unmapped source category remains a hard error.
 
 ## Default pilot configuration
 
@@ -143,4 +168,4 @@ reports/dataset_validation_cleaned/validation_issues.csv
 - Detection labels must contain valid box2d coordinates
 - Out-of-bound boxes are rejected instead of clipped
 - Image transfer currently supports copy mode only
-- Real-dataset class-frequency and boundary audits remain necessary
+- Pilot class-frequency and bounding-box boundary audits remain necessary

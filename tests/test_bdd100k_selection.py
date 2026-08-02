@@ -37,6 +37,7 @@ def _schema() -> ClassSchema:
         policy=ClassSchemaPolicy(
             preserve_native_categories=True,
             unknown_category="error",
+            ignored_source_categories=("trailer",),
         ),
     )
 
@@ -336,3 +337,21 @@ def test_selection_accepts_generator_input() -> None:
 
     assert result.frame_count == 3
     assert result.covered_class_ids == (0, 1, 2)
+
+def test_ignored_source_category_does_not_affect_coverage() -> None:
+    frames = (
+        _frame("person.jpg", "person", "trailer"),
+        _frame("car.jpg", "car"),
+        _frame("bus.jpg", "bus"),
+    )
+
+    result = select_bdd100k_frames(
+        frames,
+        _schema(),
+        limit=3,
+        random_seed=42,
+        require_all_classes=True,
+    )
+
+    assert result.covered_class_ids == (0, 1, 2)
+    assert result.missing_class_ids == ()
