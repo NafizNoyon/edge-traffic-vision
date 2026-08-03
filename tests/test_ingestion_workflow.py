@@ -7,7 +7,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
+import yaml
 
+from edge_traffic_vision.data.bdd100k_balanced_selection import (
+    Bdd100kBalancedFrameSelection,
+)
 from edge_traffic_vision.data.ingestion_cli import (
     main as ingestion_main,
 )
@@ -223,6 +227,29 @@ policy:
         images_root,
         labels_root,
         manifest_path,
+    )
+
+
+def _configure_balanced_selection(
+    config_path: Path,
+    *,
+    require_minimum_annotations: bool,
+) -> None:
+    """Enable annotation-balanced selection in a fixture."""
+    raw_config = yaml.safe_load(
+        config_path.read_text(encoding="utf-8")
+    )
+    raw_config["selection"]["strategy"] = (
+        "annotation_balanced_then_seeded_random"
+    )
+    raw_config["selection"]["minimum_annotations_per_class"] = 1
+    raw_config["selection"]["require_minimum_annotations"] = (
+        require_minimum_annotations
+    )
+
+    config_path.write_text(
+        yaml.safe_dump(raw_config, sort_keys=False),
+        encoding="utf-8",
     )
 
 
@@ -456,3 +483,54 @@ def test_ingestion_cli_returns_error_for_missing_config(
     assert "BDD100K ingestion failed:" in (
         captured.err
     )
+
+
+def test_workflow_routes_balanced_selection_strategy(
+    tmp_path: Path,
+) -> None:
+    config_path, _, _, _ = _build_ingestion_fixture(tmp_path)
+    _configure_balanced_selection(
+        config_path,
+        require_minimum_annotations=False,
+    )
+
+    result = run_bdd100k_ingestion(
+        config_path,
+        dry_run=True,
+    )
+
+    assert isinstance(
+        result.preparation.train_selection,
+        Bdd100kBalancedFrameSelection,
+    )
+    assert isinstance(
+        result.preparation.validation_selection,
+        Bdd100kBalancedFrameSelection,
+    )
+    assert (
+        result.preparation.train_selection.class_annotation_counts
+        == ((0, 0), (1, 1))
+    )
+    assert (
+        result.preparation.validation_selection.class_annotation_counts
+        == ((0, 1), (1, 0))
+    )
+
+
+def test_workflow_enforces_required_balanced_target(
+    tmp_path: Path,
+) -> None:
+    config_path, _, _, _ = _build_ingestion_fixture(tmp_path)
+    _configure_balanced_selection(
+        config_path,
+        require_minimum_annotations=True,
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="minimum annotation target could not be met",
+    ):
+        run_bdd100k_ingestion(
+            config_path,
+            dry_run=True,
+        )

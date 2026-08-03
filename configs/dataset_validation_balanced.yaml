@@ -1,0 +1,33 @@
+# Annotation-balanced BDD100K YOLO validation configuration
+
+version: 1
+
+dataset:
+  format: yolo
+  images_directory: data/interim/balanced/images
+  labels_directory: data/interim/balanced/labels
+  matching_strategy: filename_stem
+  class_count: 10
+
+validation:
+  require_label_for_each_image: true
+  require_image_for_each_label: true
+  allow_empty_label_files: true
+  verify_image_readability: true
+  check_normalized_coordinates: true
+  check_positive_box_dimensions: true
+  check_duplicate_annotations: true
+  minimum_image_width: 32
+  minimum_image_height: 32
+  allowed_image_extensions:
+    - .jpg
+    - .jpeg
+    - .png
+    - .bmp
+    - .webp
+
+reporting:
+  output_directory: reports/dataset_validation_balanced
+  json_filename: validation_report.json
+  csv_filename: validation_issues.csv
+  fail_on_error: true

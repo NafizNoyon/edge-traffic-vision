@@ -207,3 +207,75 @@ def test_non_csv_manifest_is_rejected(
         match="output.manifest_path",
     ):
         load_config(config_path)
+
+
+def test_balanced_selection_settings_are_loaded(
+    tmp_path: Path,
+) -> None:
+    raw_config = _base_config(tmp_path)
+    raw_config["selection"]["strategy"] = (
+        "annotation_balanced_then_seeded_random"
+    )
+    raw_config["selection"]["minimum_annotations_per_class"] = 50
+    raw_config["selection"]["require_minimum_annotations"] = False
+    config_path = _write_config(tmp_path, raw_config)
+
+    config = load_config(config_path)
+
+    assert config.selection.strategy == (
+        "annotation_balanced_then_seeded_random"
+    )
+    assert (
+        config.selection.minimum_annotations_per_class
+        == 50
+    )
+    assert config.selection.require_minimum_annotations is False
+
+
+def test_balanced_strategy_requires_annotation_target(
+    tmp_path: Path,
+) -> None:
+    raw_config = _base_config(tmp_path)
+    raw_config["selection"]["strategy"] = (
+        "annotation_balanced_then_seeded_random"
+    )
+    raw_config["selection"]["require_minimum_annotations"] = False
+    config_path = _write_config(tmp_path, raw_config)
+
+    with pytest.raises(
+        ValueError,
+        match="selection.minimum_annotations_per_class",
+    ):
+        load_config(config_path)
+
+
+def test_balanced_target_policy_must_be_boolean(
+    tmp_path: Path,
+) -> None:
+    raw_config = _base_config(tmp_path)
+    raw_config["selection"]["strategy"] = (
+        "annotation_balanced_then_seeded_random"
+    )
+    raw_config["selection"]["minimum_annotations_per_class"] = 50
+    raw_config["selection"]["require_minimum_annotations"] = "no"
+    config_path = _write_config(tmp_path, raw_config)
+
+    with pytest.raises(
+        TypeError,
+        match="selection.require_minimum_annotations",
+    ):
+        load_config(config_path)
+
+
+def test_legacy_strategy_rejects_balanced_target(
+    tmp_path: Path,
+) -> None:
+    raw_config = _base_config(tmp_path)
+    raw_config["selection"]["minimum_annotations_per_class"] = 50
+    config_path = _write_config(tmp_path, raw_config)
+
+    with pytest.raises(
+        ValueError,
+        match="only supported",
+    ):
+        load_config(config_path)

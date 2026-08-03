@@ -13,7 +13,10 @@ SUPPORTED_TASKS = frozenset({"object_detection"})
 SUPPORTED_SOURCE_FORMATS = frozenset({"bdd100k_json"})
 SUPPORTED_SELECTION_MODES = frozenset({"pilot"})
 SUPPORTED_SELECTION_STRATEGIES = frozenset(
-    {"class_coverage_then_seeded_random"}
+    {
+        "annotation_balanced_then_seeded_random",
+        "class_coverage_then_seeded_random",
+    }
 )
 SUPPORTED_UNKNOWN_CATEGORY_POLICIES = frozenset({"error"})
 SUPPORTED_IMAGE_TRANSFER_MODES = frozenset({"copy"})
@@ -43,6 +46,8 @@ class SelectionSettings:
     validation_image_limit: int
     preserve_source_splits: bool
     require_all_classes: bool
+    minimum_annotations_per_class: int | None
+    require_minimum_annotations: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +118,46 @@ def _non_negative_int(value: Any, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
         raise ValueError(f"'{name}' must be a non-negative integer.")
     return value
+
+
+def _selection_balance_settings(
+    selection: dict[str, Any],
+    strategy: str,
+) -> tuple[int | None, bool]:
+    target_name = "selection.minimum_annotations_per_class"
+    require_name = "selection.require_minimum_annotations"
+
+    if strategy == "annotation_balanced_then_seeded_random":
+        return (
+            _positive_int(
+                selection.get("minimum_annotations_per_class"),
+                target_name,
+            ),
+            _boolean(
+                selection.get("require_minimum_annotations"),
+                require_name,
+            ),
+        )
+
+    if "minimum_annotations_per_class" in selection:
+        raise ValueError(
+            f'{target_name} is only supported by the '
+            'annotation-balanced selection strategy.'
+        )
+
+    if "require_minimum_annotations" in selection:
+        require_minimum = _boolean(
+            selection.get("require_minimum_annotations"),
+            require_name,
+        )
+
+        if require_minimum:
+            raise ValueError(
+                f'{require_name} can only be enabled for the '
+                'annotation-balanced selection strategy.'
+            )
+
+    return None, False
 
 
 def _project_path(value: Any, name: str) -> Path:
@@ -230,6 +275,19 @@ def load_config(config_path: str | Path) -> DatasetIngestionConfig:
             "'output.manifest_path' must use the .csv suffix."
         )
 
+    selection_strategy = _choice(
+        selection.get("strategy"),
+        "selection.strategy",
+        SUPPORTED_SELECTION_STRATEGIES,
+    )
+    (
+        minimum_annotations_per_class,
+        require_minimum_annotations,
+    ) = _selection_balance_settings(
+        selection,
+        selection_strategy,
+    )
+
     return DatasetIngestionConfig(
         version=version,
         source=SourceSettings(
@@ -259,11 +317,7 @@ def load_config(config_path: str | Path) -> DatasetIngestionConfig:
                 "selection.mode",
                 SUPPORTED_SELECTION_MODES,
             ),
-            strategy=_choice(
-                selection.get("strategy"),
-                "selection.strategy",
-                SUPPORTED_SELECTION_STRATEGIES,
-            ),
+            strategy=selection_strategy,
             random_seed=_non_negative_int(
                 selection.get("random_seed"),
                 "selection.random_seed",
@@ -284,6 +338,10 @@ def load_config(config_path: str | Path) -> DatasetIngestionConfig:
                 selection.get("require_all_classes"),
                 "selection.require_all_classes",
             ),
+            minimum_annotations_per_class=(
+                minimum_annotations_per_class
+            ),
+            require_minimum_annotations=require_minimum_annotations,
         ),
         schema=SchemaSettings(
             path=schema_path,

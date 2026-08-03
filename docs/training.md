@@ -35,6 +35,32 @@ The validated pilot contains:
 - 46,009 combined annotations
 - 10 canonical road-object classes
 
+## Annotation-Balanced Pilot
+
+Balanced dataset descriptor:
+
+    configs/bdd100k_balanced.yaml
+
+Balanced smoke configuration:
+
+    configs/training_balanced_smoke.yaml
+
+Generated dataset root:
+
+    data/interim/balanced
+
+Verified dataset:
+
+- 2,000 training images
+- 500 validation images
+- 45,443 combined annotations
+- 10 canonical classes
+- 66 combined train annotations
+- measured imbalance ratio: 378.83
+
+Run readiness analysis without starting training:
+
+    edge-traffic-train --config configs/training_balanced_smoke.yaml --preflight-only
 ## Readiness Preflight
 
 Generate reports without starting training:
@@ -94,12 +120,16 @@ Generated run artifacts:
 The smoke-run metrics must not be presented as final model performance.
 Only one epoch and two percent of the training split were used.
 
-The current pilot is severely imbalanced. Combined annotation counts
-include 25,052 cars but only 5 trains. The readiness report therefore
-emits rare-class and severe-class-imbalance warnings.
+The legacy pilot remains available for reproducibility and contains
+25,052 cars but only 5 train annotations.
 
-Meaningful baseline training requires a revised sampling policy or a
-larger dataset with substantially better rare-class representation.
+The annotation-balanced pilot increases combined train annotations
+to 66 and reduces the measured imbalance ratio to 378.83. This is a
+substantial sampling improvement, but the underlying BDD100K source
+distribution remains imbalanced.
+
+The balanced pilot is the preferred input for baseline fine-tuning
+and subsequent class-wise evaluation.
 
 ## Generated-Artifact Policy
 
@@ -125,8 +155,8 @@ Run source-quality checks:
 
 ## Current Limitations
 
-- The pilot is not balanced enough for meaningful class-wise metrics.
-- The train class has only five combined annotations.
+- The balanced pilot reduces but does not eliminate source imbalance.
+- The validation source split contains only 15 train annotations.
 - Readiness analysis currently supports YOLO detection labels.
 - Initial model downloading requires network access.
 - The smoke configuration is intended only for pipeline verification.

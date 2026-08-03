@@ -33,6 +33,7 @@ performance, and deployment-oriented engineering.
 - Atomic JSON and CSV dataset-quality reports
 - Dataset validation CLI with documented exit codes
 - Deterministic BDD100K pilot selection
+- Deterministic annotation-balanced rare-class sampling
 - Strict BDD100K Detection 2020 annotation parsing
 - Native BDD100K-to-YOLO class and box conversion
 - Transactional image, label, and manifest writing with rollback
@@ -70,6 +71,25 @@ See [BDD100K Dataset Ingestion](docs/dataset_ingestion.md) for source
 directories, class mappings, transaction behavior, outputs, validation, and
 current limitations.
 
+## Annotation-Balanced Pilot
+
+Run the class-aware balanced selector without writing outputs:
+
+```powershell
+edge-traffic-ingest --config configs/dataset_ingestion_balanced.yaml --dry-run
+```
+
+Materialize and validate the isolated balanced pilot:
+
+```powershell
+edge-traffic-ingest --config configs/dataset_ingestion_balanced.yaml
+edge-traffic-dataset-check --config configs/dataset_validation_balanced.yaml
+```
+
+The verified pilot contains 2,500 images, 45,443 annotations,
+and all ten canonical classes. Combined train-class annotations
+increase from 5 to 66, while the measured imbalance ratio falls
+from 5010.4 to 378.83.
 ## Training Readiness
 
 Generate dataset-readiness reports without starting training:
@@ -139,11 +159,12 @@ Completed milestones:
 5. Dataset lifecycle and validation pipeline
 6. Deterministic BDD100K ingestion workflow
 7. Training-readiness reporting and CPU smoke training
+8. Deterministic annotation-balanced BDD100K pilot sampling
 
 Current milestone:
 
 ```text
-balanced pilot sampling -> baseline fine-tuning -> model evaluation
+baseline fine-tuning -> model evaluation -> error analysis
 ```
 
 ## Planned Technology Stack
