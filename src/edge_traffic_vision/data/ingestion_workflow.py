@@ -5,7 +5,12 @@ from pathlib import Path
 
 from edge_traffic_vision.data.bdd100k import (
     Bdd100kDetectionDataset,
+    Bdd100kDetectionFrame,
     load_detection_annotations,
+)
+from edge_traffic_vision.data.bdd100k_balanced_selection import (
+    Bdd100kBalancedFrameSelection,
+    select_bdd100k_frames_balanced,
 )
 from edge_traffic_vision.data.bdd100k_selection import (
     Bdd100kFrameSelection,
@@ -35,6 +40,11 @@ from edge_traffic_vision.data.ingestion_planning import (
     plan_bdd100k_frames,
 )
 
+Bdd100kSelectionResult = (
+    Bdd100kFrameSelection
+    | Bdd100kBalancedFrameSelection
+)
+
 
 @dataclass(frozen=True, slots=True)
 class PreparedBdd100kIngestionRun:
@@ -45,8 +55,8 @@ class PreparedBdd100kIngestionRun:
     schema: ClassSchema
     train_dataset: Bdd100kDetectionDataset
     validation_dataset: Bdd100kDetectionDataset
-    train_selection: Bdd100kFrameSelection
-    validation_selection: Bdd100kFrameSelection
+    train_selection: Bdd100kSelectionResult
+    validation_selection: Bdd100kSelectionResult
     prepared_dataset: PreparedBdd100kDatasetIngestion
     destination_preflight: Bdd100kDestinationPreflight
     manifest_path: Path
@@ -152,6 +162,62 @@ def _resolve_overwrite(
     return overwrite
 
 
+def _select_bdd100k_frames_for_config(
+    frames: tuple[Bdd100kDetectionFrame, ...],
+    schema: ClassSchema,
+    config: DatasetIngestionConfig,
+    *,
+    limit: int,
+) -> Bdd100kSelectionResult:
+    """Select frames using the configured deterministic strategy."""
+    if (
+        config.selection.strategy
+        == "class_coverage_then_seeded_random"
+    ):
+        return select_bdd100k_frames(
+            frames,
+            schema,
+            limit=limit,
+            random_seed=config.selection.random_seed,
+            require_all_classes=(
+                config.selection.require_all_classes
+            ),
+        )
+
+    if (
+        config.selection.strategy
+        == "annotation_balanced_then_seeded_random"
+    ):
+        target = (
+            config.selection.minimum_annotations_per_class
+        )
+
+        if target is None:
+            raise ValueError(
+                "Balanced selection requires a minimum "
+                "annotation target."
+            )
+
+        return select_bdd100k_frames_balanced(
+            frames,
+            schema,
+            limit=limit,
+            random_seed=config.selection.random_seed,
+            minimum_annotations_per_class=target,
+            require_all_classes=(
+                config.selection.require_all_classes
+            ),
+            require_minimum_annotations=(
+                config.selection.require_minimum_annotations
+            ),
+        )
+
+    raise ValueError(
+        "Unsupported BDD100K selection strategy: "
+        f'{config.selection.strategy!r}'
+    )
+
+
 def prepare_bdd100k_ingestion(
     config_path: str | Path,
     *,
@@ -204,26 +270,18 @@ def prepare_bdd100k_ingestion(
         config.source.validation_annotations_file
     )
 
-    train_selection = select_bdd100k_frames(
+    train_selection = _select_bdd100k_frames_for_config(
         train_dataset.frames,
         schema,
+        config,
         limit=config.selection.train_image_limit,
-        random_seed=config.selection.random_seed,
-        require_all_classes=(
-            config.selection.require_all_classes
-        ),
     )
 
-    validation_selection = select_bdd100k_frames(
+    validation_selection = _select_bdd100k_frames_for_config(
         validation_dataset.frames,
         schema,
-        limit=(
-            config.selection.validation_image_limit
-        ),
-        random_seed=config.selection.random_seed,
-        require_all_classes=(
-            config.selection.require_all_classes
-        ),
+        config,
+        limit=config.selection.validation_image_limit,
     )
 
     train_plans = plan_bdd100k_frames(

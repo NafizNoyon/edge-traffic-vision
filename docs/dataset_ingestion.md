@@ -80,6 +80,51 @@ configs/dataset_ingestion.yaml
 It selects 2,000 training images and 500 validation images using random seed 42.
 Source train and validation splits remain separate.
 
+## Annotation-balanced pilot
+
+The balanced configuration is:
+
+```text
+configs/dataset_ingestion_balanced.yaml
+```
+
+It preserves the official source splits, selects exactly 2,000
+training images and 500 validation images, and targets at least
+50 annotations per canonical class before seeded random filling.
+
+Rare classes receive priority. Frames covering multiple unmet
+targets receive additional preference. Selection remains
+deterministic for the configured random seed.
+
+The validation source split contains only 15 train annotations.
+The selector therefore records that unavoidable shortfall while
+selecting every available validation train annotation.
+
+Verified output:
+
+```text
+training images:       2000
+validation images:      500
+combined annotations: 45443
+canonical classes:       10
+combined train count:    66
+imbalance ratio:     378.83
+```
+
+Generated files are isolated under:
+
+```text
+data/interim/balanced/images/
+data/interim/balanced/labels/
+data/metadata/balanced_ingestion_manifest.csv
+```
+
+Run and validate the balanced pilot with:
+
+```powershell
+edge-traffic-ingest --config configs/dataset_ingestion_balanced.yaml
+edge-traffic-dataset-check --config configs/dataset_validation_balanced.yaml
+```
 ## Dry run
 
 A dry run loads annotations, selects frames, decodes images, converts labels, validates destinations, and prepares the manifest without writing outputs.
@@ -168,4 +213,5 @@ reports/dataset_validation_cleaned/validation_issues.csv
 - Detection labels must contain valid box2d coordinates
 - Out-of-bound boxes are rejected instead of clipped
 - Image transfer currently supports copy mode only
-- Pilot class-frequency and bounding-box boundary audits remain necessary
+- Source-level class imbalance remains, especially for the train class
+- The validation source split contains only 15 train annotations

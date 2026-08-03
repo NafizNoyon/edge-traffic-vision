@@ -102,3 +102,11 @@ reports/dataset_validation_cleaned/**
 reports/training/**
 !reports/training/**/
 !reports/training/**/.gitkeep
+
+# Balanced dataset ingestion outputs
+data/metadata/balanced_ingestion_manifest.csv
+
+# Balanced dataset validation outputs
+reports/dataset_validation_balanced/**
+!reports/dataset_validation_balanced/**/
+!reports/dataset_validation_balanced/**/.gitkeep
