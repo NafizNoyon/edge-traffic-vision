@@ -1,0 +1,31 @@
+# Full balanced-dataset CPU calibration with partial class weighting.
+# This one-epoch run validates weighting and runtime, not model quality.
+
+version: 1
+
+model:
+  weights: yolo11n.pt
+  task: detect
+
+dataset:
+  yaml: configs/bdd100k_balanced.yaml
+
+training:
+  epochs: 1
+  image_size: 320
+  batch_size: 4
+  device: cpu
+  workers: 0
+  fraction: 1.0
+  seed: 42
+  deterministic: true
+  amp: false
+  cache: false
+  validate: true
+  plots: false
+  class_weight_power: 0.25
+
+output:
+  project_directory: reports/training
+  run_name: cpu_balanced_weighted_calibration_cls_pw025
+  exist_ok: false

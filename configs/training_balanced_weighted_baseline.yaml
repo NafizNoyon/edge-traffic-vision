@@ -1,0 +1,31 @@
+# Controlled 20-epoch CPU baseline with partial class weighting.
+# Compare this run directly with the unweighted 20-epoch baseline.
+
+version: 1
+
+model:
+  weights: yolo11n.pt
+  task: detect
+
+dataset:
+  yaml: configs/bdd100k_balanced.yaml
+
+training:
+  epochs: 20
+  image_size: 320
+  batch_size: 4
+  device: cpu
+  workers: 0
+  fraction: 1.0
+  seed: 42
+  deterministic: true
+  amp: false
+  cache: false
+  validate: true
+  plots: true
+  class_weight_power: 0.25
+
+output:
+  project_directory: reports/training
+  run_name: cpu_balanced_weighted_e20_cls_pw025
+  exist_ok: false
