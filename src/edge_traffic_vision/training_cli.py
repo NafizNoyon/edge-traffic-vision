@@ -85,6 +85,34 @@ def _required_value(
     return section[name]
 
 
+def _optional_float_in_range(
+    section: dict[str, Any],
+    name: str,
+    *,
+    default: float,
+    minimum: float,
+    maximum: float,
+) -> float:
+    value = section.get(name, default)
+
+    if isinstance(value, bool):
+        raise TypeError(f"Training value must be numeric: {name}")
+
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError) as error:
+        raise TypeError(
+            f"Training value must be numeric: {name}"
+        ) from error
+
+    if not minimum <= parsed <= maximum:
+        raise ValueError(
+            f"Training value {name} must be between "
+            f"{minimum} and {maximum}."
+        )
+
+    return parsed
+
 def run_ultralytics_training(
     config_path: str | Path,
 ) -> Path:
@@ -110,6 +138,13 @@ def run_ultralytics_training(
         str(_required_value(output, "project_directory"))
     )
     run_name = str(_required_value(output, "run_name"))
+    class_weight_power = _optional_float_in_range(
+        training,
+        "class_weight_power",
+        default=0.0,
+        minimum=0.0,
+        maximum=1.0,
+    )
 
     if not dataset_yaml.is_file():
         raise FileNotFoundError(f"Dataset YAML not found: {dataset_yaml}")
@@ -132,6 +167,7 @@ def run_ultralytics_training(
         cache=bool(_required_value(training, "cache")),
         val=bool(_required_value(training, "validate")),
         plots=bool(_required_value(training, "plots")),
+        cls_pw=class_weight_power,
         project=str(project_directory),
         name=run_name,
         exist_ok=bool(_required_value(output, "exist_ok")),

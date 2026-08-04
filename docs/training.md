@@ -172,3 +172,52 @@ docs/balanced_baseline_results.md
 
 The checkpoints and generated evaluation outputs remain excluded from
 Git and must be regenerated locally.
+
+## Partial rare-class weighting
+
+The optional `training.class_weight_power` setting is forwarded to
+Ultralytics as `cls_pw`.
+
+- Allowed range: `0.0` through `1.0`
+- Default when omitted: `0.0`
+- `0.0` disables class-frequency weighting
+- `1.0` applies full inverse-frequency weighting
+- The first controlled experiment uses `0.25`
+
+The one-epoch calibration configuration is:
+
+```text
+configs/training_balanced_weighted_calibration.yaml
+```
+
+Relative to the unweighted calibration, the only intended training
+change is `class_weight_power: 0.25`. The model, dataset, image size,
+batch size, device, seed, dataset fraction, and epoch count remain
+unchanged.
+
+The calibration run is used to verify:
+
+- the effective class weights printed by Ultralytics
+- successful weighted loss initialization
+- CPU runtime feasibility
+- checkpoint and result generation
+
+Calibration metrics are not treated as final model-quality results.
+
+## Controlled rare-class weighting result
+
+The controlled `class_weight_power: 0.25` experiment increased
+recall and aggregate mAP, and improved AP50-95 for motorcycle,
+truck, bus, rider, and bicycle.
+
+The same experiment reduced aggregate precision and produced a
+lower best fixed-threshold micro F1 than the unweighted checkpoint.
+
+The deployment-oriented selection therefore remains:
+
+- checkpoint: `cpu_balanced_baseline_e20/weights/best.pt`
+- initial confidence threshold: `0.20`
+- weighted checkpoint: retained as an ablation result
+
+The complete controlled comparison is documented in
+[Partial Rare-Class Weighting Experiment](rare_class_weighting_results.md).
