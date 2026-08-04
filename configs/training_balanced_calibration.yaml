@@ -1,0 +1,30 @@
+# Full balanced-dataset CPU runtime calibration.
+# This one-epoch run measures feasibility and runtime, not model quality.
+
+version: 1
+
+model:
+  weights: yolo11n.pt
+  task: detect
+
+dataset:
+  yaml: configs/bdd100k_balanced.yaml
+
+training:
+  epochs: 1
+  image_size: 320
+  batch_size: 4
+  device: cpu
+  workers: 0
+  fraction: 1.0
+  seed: 42
+  deterministic: true
+  amp: false
+  cache: false
+  validate: true
+  plots: false
+
+output:
+  project_directory: reports/training
+  run_name: cpu_balanced_calibration
+  exist_ok: false

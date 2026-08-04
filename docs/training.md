@@ -160,3 +160,15 @@ Run source-quality checks:
 - Readiness analysis currently supports YOLO detection labels.
 - Initial model downloading requires network access.
 - The smoke configuration is intended only for pipeline verification.
+
+## Verified Balanced Baseline Results
+
+The verified 20-epoch CPU baseline, class-wise metrics, fixed-threshold
+confusion audit, limitations, and engineering decision are recorded in:
+
+```text
+docs/balanced_baseline_results.md
+```
+
+The checkpoints and generated evaluation outputs remain excluded from
+Git and must be regenerated locally.
