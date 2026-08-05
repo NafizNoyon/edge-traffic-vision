@@ -1,0 +1,31 @@
+# Controlled 40-epoch balanced CPU training experiment.
+# Only the training duration differs from the 20-epoch baseline.
+
+version: 1
+
+model:
+  weights: yolo11n.pt
+  task: detect
+
+dataset:
+  yaml: configs/bdd100k_balanced.yaml
+
+training:
+  epochs: 40
+  image_size: 320
+  batch_size: 4
+  device: cpu
+  workers: 0
+  fraction: 1.0
+  seed: 42
+  deterministic: true
+  amp: false
+  cache: false
+  validate: true
+  plots: true
+  class_weight_power: 0.0
+
+output:
+  project_directory: reports/training
+  run_name: cpu_balanced_baseline_e40
+  exist_ok: false
