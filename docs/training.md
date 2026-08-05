@@ -221,3 +221,23 @@ The deployment-oriented selection therefore remains:
 
 The complete controlled comparison is documented in
 [Partial Rare-Class Weighting Experiment](rare_class_weighting_results.md).
+
+## Controlled 40-epoch balanced training result
+
+Extending the controlled balanced baseline from 20 to 40 epochs
+increased structured-validation mAP50 by 19.79% and mAP50-95 by
+17.11%.
+
+At the best tested confidence threshold of `0.20`, the 40-epoch
+checkpoint achieved a micro F1 of `0.40166`, compared with
+`0.38537` for the 20-epoch checkpoint.
+
+The deployment-oriented baseline is now:
+
+- checkpoint: `cpu_balanced_baseline_e40/weights/best.pt`
+- initial confidence threshold: `0.20`
+- image size: `320`
+- class weighting: disabled
+
+The full controlled comparison is documented in
+[Controlled 40-Epoch Balanced Training Experiment](longer_balanced_training_results.md).
