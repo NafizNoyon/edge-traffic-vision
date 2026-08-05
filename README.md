@@ -39,6 +39,8 @@ performance, and deployment-oriented engineering.
 - Transactional image, label, and manifest writing with rollback
 - Dataset ingestion CLI with dry-run and overwrite modes
 - Versioned training-readiness reports and CPU smoke-training CLI
+- Reproducible ONNX export with graph and runtime validation
+- Controlled PyTorch-vs-ONNX Runtime raw-backend benchmarking
 
 ## Dataset Ingestion
 
@@ -133,6 +135,26 @@ Generated reports are excluded from Git.
 See [Dataset Validation](docs/dataset_validation.md) for configuration,
 validation rules, reports, limitations, and reproduction commands.
 
+## ONNX Deployment and Backend Benchmark
+
+Export the selected 40-epoch checkpoint with:
+
+```powershell
+edge-traffic-export-onnx --config configs/onnx_export.yaml
+```
+
+Compare raw PyTorch and ONNX Runtime CPU inference with:
+
+```powershell
+edge-traffic-backend-benchmark --config configs/backend_benchmark.yaml
+```
+
+The controlled benchmark verified raw numerical parity and measured
+a 3.317x mean-latency speedup for ONNX Runtime on the local CPU.
+
+See [ONNX Export and CPU Backend Benchmark](docs/onnx_deployment.md)
+for artifact metadata, methodology, results, and limitations.
+
 ## Benchmarking
 
 The project includes a reproducible repeated-run inference benchmark.
@@ -160,11 +182,15 @@ Completed milestones:
 6. Deterministic BDD100K ingestion workflow
 7. Training-readiness reporting and CPU smoke training
 8. Deterministic annotation-balanced BDD100K pilot sampling
+9. Controlled balanced baseline fine-tuning and evaluation
+10. Confidence-threshold operating-point selection
+11. Reproducible ONNX export and artifact validation
+12. Controlled PyTorch-vs-ONNX Runtime CPU benchmarking
 
 Current milestone:
 
 ```text
-baseline fine-tuning -> model evaluation -> error analysis
+onnx deployment -> robustness evaluation -> real-time video inference
 ```
 
 ## Planned Technology Stack

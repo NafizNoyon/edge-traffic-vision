@@ -1,0 +1,27 @@
+# Controlled PyTorch vs ONNX Runtime raw-backend benchmark
+
+models:
+  pytorch_weights: reports/training/cpu_balanced_baseline_e40/weights/best.pt
+  onnx_model: models/onnx/edge_traffic_yolo11n_e40.onnx
+  task: detect
+  class_count: 10
+
+input:
+  source: data/interim/balanced/images/val/b1d22449-15fb948f.jpg
+  image_size: 320
+
+benchmark:
+  threads: 8
+  warmup_runs: 10
+  timed_runs: 50
+
+comparison:
+  maximum_box_absolute_delta: 0.1
+  maximum_score_absolute_delta: 0.001
+  maximum_mean_absolute_delta: 0.0001
+
+output:
+  directory: reports/metrics/backend_comparison
+  json_filename: pytorch_vs_onnx.json
+  csv_filename: pytorch_vs_onnx_runs.csv
+  overwrite: false

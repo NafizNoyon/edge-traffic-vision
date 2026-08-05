@@ -1,0 +1,19 @@
+# Selected balanced-model ONNX export configuration
+
+model:
+  weights: reports/training/cpu_balanced_baseline_e40/weights/best.pt
+  task: detect
+
+export:
+  image_size: 320
+  batch_size: 1
+  dynamic: false
+  simplify: false
+  opset: 17
+  device: cpu
+
+output:
+  directory: models/onnx
+  onnx_filename: edge_traffic_yolo11n_e40.onnx
+  manifest_filename: edge_traffic_yolo11n_e40_manifest.json
+  overwrite: false
