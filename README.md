@@ -7,6 +7,21 @@ videos.
 The repository emphasizes reproducibility, automated validation, measurable
 performance, and deployment-oriented engineering.
 
+
+## Release Status
+
+- Package metadata version: `0.1.0`
+- Release stage: engineering-preview preparation
+- Public GitHub Release: not published
+- Continuous road-video validation: pending until a suitable MP4 is supplied
+- Repository license selection: pending
+- Model, dataset, video, and generated report artifacts: not bundled
+
+Release preparation is documented in
+[Release Checklist](docs/release_checklist.md), while the proposed
+version-specific notes are in
+[v0.1.0 Release Notes](docs/releases/v0.1.0.md).
+
 ## Project Goals
 
 - Fine-tune a lightweight object-detection model
@@ -288,11 +303,12 @@ Completed milestones:
 15. Warm-up-aware end-to-end video pipeline optimization
 16. Representative multi-scene and resolution video validation
 17. CPU-only non-root Docker packaging and CI image validation
+18. Versioned release metadata and package-build preparation
 
 Current milestone:
 
 ```text
-Docker packaging completed -> continuous road-video or webcam validation -> release polish
+release preparation in progress -> continuous road-video validation -> v0.1.0 release decision
 ```
 
 ## Planned Technology Stack

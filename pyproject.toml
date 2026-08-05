@@ -20,7 +20,7 @@ keywords = [
     "tensorrt"
 ]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Artificial Intelligence"
@@ -36,6 +36,13 @@ dependencies = [
     "onnx>=1.22,<2.0",
     "onnxruntime>=1.28,<2.0"
 ]
+
+
+[project.urls]
+Homepage = "https://github.com/NafizNoyon/edge-traffic-vision"
+Repository = "https://github.com/NafizNoyon/edge-traffic-vision"
+Issues = "https://github.com/NafizNoyon/edge-traffic-vision/issues"
+Documentation = "https://github.com/NafizNoyon/edge-traffic-vision/tree/main/docs"
 
 [project.scripts]
 edge-traffic-ingest = "edge_traffic_vision.data.ingestion_cli:main"
