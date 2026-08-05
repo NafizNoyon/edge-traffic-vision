@@ -1,0 +1,35 @@
+# Deterministic low-light, blur, and noise robustness evaluation
+
+model:
+  weights: reports/training/cpu_balanced_baseline_e40/weights/best.pt
+  task: detect
+
+dataset:
+  yaml: configs/bdd100k_balanced.yaml
+  split: val
+
+evaluation:
+  image_size: 320
+  batch_size: 4
+  device: cpu
+  workers: 0
+  seed: 42
+  confidence: 0.001
+  iou: 0.6
+  max_detections: 300
+
+corruptions:
+  low_light:
+    factors: [0.70, 0.45, 0.25]
+  gaussian_blur:
+    kernel_sizes: [3, 5, 9]
+    sigmas: [0.8, 1.5, 3.0]
+  gaussian_noise:
+    sigmas: [8.0, 16.0, 32.0]
+
+output:
+  workspace_directory: data/interim/robustness_evaluation
+  report_directory: reports/metrics/robustness_evaluation
+  json_filename: robustness_summary.json
+  csv_filename: robustness_metrics.csv
+  overwrite: false
