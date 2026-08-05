@@ -45,6 +45,7 @@ performance, and deployment-oriented engineering.
 - Config-driven ONNX Runtime video and camera inference
 - Warm-up-aware end-to-end video pipeline profiling
 - Representative multi-scene 360p, 720p, and 1080p video validation
+- CPU-only non-root Docker packaging with CI image validation
 
 ## Dataset Ingestion
 
@@ -234,6 +235,23 @@ See [Representative Multi-Scene Video Validation](docs/video_validation.md)
 for methodology, measurements, automated checks, interpretation, and
 remaining continuous-video limitations.
 
+
+## Docker Packaging
+
+The CPU-only Docker image packages the ONNX video-inference CLI in
+a Python 3.12 slim runtime and executes as a non-root user.
+
+Datasets, ONNX models, manifests, input videos, outputs, and secrets
+are excluded from the image and supplied through bind mounts.
+
+GitHub Actions builds the image, runs the CLI help command, validates
+runtime imports, verifies the non-root user and writable report path,
+and inspects final image metadata.
+
+See [Docker Packaging](docs/docker.md) for build commands, Windows
+bind mounts, preflight validation, CI checks, security properties,
+and current limitations.
+
 ## Benchmarking
 
 The project includes a reproducible repeated-run inference benchmark.
@@ -269,11 +287,12 @@ Completed milestones:
 14. Config-driven ONNX Runtime video inference
 15. Warm-up-aware end-to-end video pipeline optimization
 16. Representative multi-scene and resolution video validation
+17. CPU-only non-root Docker packaging and CI image validation
 
 Current milestone:
 
 ```text
-representative multi-scene validation completed -> continuous road-video or webcam validation -> Docker packaging
+Docker packaging completed -> continuous road-video or webcam validation -> release polish
 ```
 
 ## Planned Technology Stack
