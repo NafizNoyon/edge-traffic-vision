@@ -1,0 +1,30 @@
+# Config-driven ONNX Runtime video inference
+
+model:
+  onnx_model: models/onnx/edge_traffic_yolo11n_e40.onnx
+  manifest: models/onnx/edge_traffic_yolo11n_e40_manifest.json
+  dataset_yaml: configs/bdd100k_balanced.yaml
+  image_size: 320
+  class_count: 10
+
+source:
+  value: '0'
+
+runtime:
+  provider: CPUExecutionProvider
+  threads: 8
+  confidence: 0.20
+  iou: 0.60
+  max_detections: 300
+  max_frames: 0
+
+output:
+  save_video: true
+  video_path: reports/video_inference/camera_annotated.mp4
+  report_path: reports/metrics/video_inference/video_summary.json
+  codec: mp4v
+  display: false
+  draw_labels: true
+  draw_fps: true
+  line_thickness: 2
+  overwrite: false

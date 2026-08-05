@@ -110,3 +110,6 @@ data/metadata/balanced_ingestion_manifest.csv
 reports/dataset_validation_balanced/**
 !reports/dataset_validation_balanced/**/
 !reports/dataset_validation_balanced/**/.gitkeep
+
+# Video inference outputs
+reports/video_inference/**

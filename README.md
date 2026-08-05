@@ -42,6 +42,7 @@ performance, and deployment-oriented engineering.
 - Reproducible ONNX export with graph and runtime validation
 - Controlled PyTorch-vs-ONNX Runtime raw-backend benchmarking
 - Deterministic severity-based low-light, blur, and noise evaluation
+- Config-driven ONNX Runtime video and camera inference
 
 ## Dataset Ingestion
 
@@ -177,6 +178,31 @@ Severe Gaussian noise reduced mAP50 by 39.71% and mAP50-95 by 41.24% relative to
 See [Deterministic Robustness Evaluation](docs/robustness_evaluation.md)
 for corruption definitions, reproducibility, results, and limitations.
 
+## ONNX Video Inference
+
+Validate the model and execution plan without opening the source:
+
+~~~powershell
+edge-traffic-video --config configs/video_inference.yaml --preflight-only
+~~~
+
+Run video or camera inference:
+
+~~~powershell
+edge-traffic-video --config configs/video_inference.yaml
+~~~
+
+A controlled 12-frame annotated-video smoke test verified decoding,
+ONNX Runtime inference, NMS, rendering, MP4 writing, JSON reporting,
+and output decoding.
+The smoke test measured 7.59 ms mean ONNX inference latency and 52.71 FPS processing throughput.
+
+These measurements describe one repeated-frame local smoke test and
+must not be treated as complete real-road application performance.
+
+See [Config-Driven ONNX Video Inference](docs/video_inference.md)
+for commands, architecture, smoke-test evidence, and limitations.
+
 ## Benchmarking
 
 The project includes a reproducible repeated-run inference benchmark.
@@ -209,11 +235,12 @@ Completed milestones:
 11. Reproducible ONNX export and artifact validation
 12. Controlled PyTorch-vs-ONNX Runtime CPU benchmarking
 13. Deterministic severity-based robustness evaluation
+14. Config-driven ONNX Runtime video inference
 
 Current milestone:
 
 ```text
-robustness evaluation completed -> real-time video inference -> end-to-end optimization
+video inference completed -> end-to-end optimization -> Docker packaging
 ```
 
 ## Planned Technology Stack
