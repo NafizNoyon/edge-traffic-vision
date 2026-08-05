@@ -48,6 +48,7 @@ def create_plan_files(tmp_path: Path) -> Path:
                     "iou": 0.6,
                     "max_detections": 100,
                     "max_frames": 0,
+                    "warmup_frames": 5,
                 },
                 "output": {
                     "save_video": True,
@@ -192,6 +193,40 @@ def test_calculate_latency_statistics() -> None:
     assert summary["throughput_fps"] == pytest.approx(1000.0 / 15.0)
 
 
+def test_calculate_running_fps_uses_running_total() -> None:
+    fps = video.calculate_running_fps(
+        measured_total_ms=10.0,
+        measured_frames=1,
+        current_frame_ms=10.0,
+    )
+
+    assert fps == pytest.approx(100.0)
+
+
+def test_calculate_running_fps_rejects_negative_count() -> None:
+    with pytest.raises(ValueError, match="cannot be negative"):
+        video.calculate_running_fps(
+            measured_total_ms=10.0,
+            measured_frames=-1,
+            current_frame_ms=10.0,
+        )
+
+
+def test_build_plan_rejects_negative_warmup(
+    tmp_path: Path,
+) -> None:
+    config = create_plan_files(tmp_path)
+    payload = yaml.safe_load(config.read_text(encoding="utf-8"))
+    payload["runtime"]["warmup_frames"] = -1
+    config.write_text(
+        yaml.safe_dump(payload, sort_keys=False),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="cannot be negative"):
+        video.build_plan(config)
+
+
 def test_validate_video_path_rejects_text_file(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="must use one of"):
         video.validate_video_path(tmp_path / "output.txt", "Output")
@@ -207,6 +242,7 @@ def test_build_plan_accepts_camera_without_opening_it(
     assert plan["source_kind"] == "camera"
     assert plan["class_count"] == 2
     assert plan["max_frames"] == 0
+    assert plan["warmup_frames"] == 5
 
 
 def test_build_plan_rejects_manifest_hash_mismatch(

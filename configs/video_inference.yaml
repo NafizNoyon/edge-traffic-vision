@@ -17,6 +17,7 @@ runtime:
   iou: 0.60
   max_detections: 300
   max_frames: 0
+  warmup_frames: 5
 
 output:
   save_video: true

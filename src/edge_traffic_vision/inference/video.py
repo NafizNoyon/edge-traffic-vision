@@ -461,6 +461,26 @@ def calculate_latency_statistics(values: list[float]) -> dict[str, float]:
     }
 
 
+def calculate_running_fps(
+    measured_total_ms: float,
+    measured_frames: int,
+    current_frame_ms: float,
+) -> float:
+    """Calculate FPS without copying latency history."""
+    if measured_frames < 0:
+        raise ValueError("Measured frame count cannot be negative.")
+
+    if measured_total_ms < 0.0 or current_frame_ms < 0.0:
+        raise ValueError("Latency values cannot be negative.")
+
+    projected_total_ms = measured_total_ms + current_frame_ms
+
+    if projected_total_ms <= 0.0:
+        return 0.0
+
+    return 1000.0 * (measured_frames + 1) / projected_total_ms
+
+
 def create_session(
     model_path: Path,
     provider: str,
@@ -626,6 +646,10 @@ def build_plan(
         runtime_section,
         "max_frames",
     )
+    warmup_frames = non_negative_integer(
+        runtime_section,
+        "warmup_frames",
+    )
 
     if confidence > 1.0:
         raise ValueError("confidence cannot exceed 1.0.")
@@ -694,6 +718,7 @@ def build_plan(
         "iou": iou,
         "max_detections": max_detections,
         "max_frames": max_frames,
+        "warmup_frames": warmup_frames,
         "save_video": save_video,
         "display": display,
         "draw_labels": draw_labels,
@@ -740,6 +765,7 @@ def print_preflight(plan: dict[str, Any]) -> None:
     print(f"IoU: {plan['iou']}")
     print(f"Maximum detections: {plan['max_detections']}")
     print(f"Maximum frames: {plan['max_frames']}")
+    print(f"Warm-up frames: {plan['warmup_frames']}")
     print(f"Annotated video: {plan['video_path']}")
     print(f"JSON report: {plan['report_path']}")
     print("Camera or video access attempted: no")
@@ -810,11 +836,17 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
         name: 0
         for name in plan["class_names"].values()
     }
+    decode_values: list[float] = []
     preprocess_values: list[float] = []
     inference_values: list[float] = []
     postprocess_values: list[float] = []
     render_values: list[float] = []
+    write_values: list[float] = []
     end_to_end_values: list[float] = []
+    source_to_output_values: list[float] = []
+    measured_frames = 0
+    measured_processing_total_ms = 0.0
+    warmup_frames_processed = 0
     completion_reason = "end_of_stream"
     frame_width: int | None = None
     frame_height: int | None = None
@@ -826,7 +858,12 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
                 completion_reason = "maximum_frames"
                 break
 
+            source_to_output_start = time.perf_counter_ns()
+            decode_start = time.perf_counter_ns()
             available, frame = capture.read()
+            decode_ms = (
+                time.perf_counter_ns() - decode_start
+            ) / 1_000_000.0
 
             if not available:
                 completion_reason = "end_of_stream"
@@ -851,7 +888,7 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
                             f"Could not open video writer: {temporary_video}"
                         )
 
-            frame_start = time.perf_counter_ns()
+            processing_start = time.perf_counter_ns()
 
             preprocess_start = time.perf_counter_ns()
             input_tensor = preprocess_frame(frame, plan["image_size"])
@@ -893,14 +930,14 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
                 draw_labels=plan["draw_labels"],
             )
 
-            projected_end_to_end_ms = (
-                time.perf_counter_ns() - frame_start
+            projected_processing_ms = (
+                time.perf_counter_ns() - processing_start
             ) / 1_000_000.0
-            projected_values = [
-                *end_to_end_values,
-                projected_end_to_end_ms,
-            ]
-            running_fps = 1000.0 / statistics.mean(projected_values)
+            running_fps = calculate_running_fps(
+                measured_processing_total_ms,
+                measured_frames,
+                projected_processing_ms,
+            )
 
             if plan["draw_fps"]:
                 draw_fps_overlay(annotated, running_fps)
@@ -909,8 +946,14 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
                 time.perf_counter_ns() - render_start
             ) / 1_000_000.0
 
+            write_ms: float | None = None
+
             if writer is not None:
+                write_start = time.perf_counter_ns()
                 writer.write(annotated)
+                write_ms = (
+                    time.perf_counter_ns() - write_start
+                ) / 1_000_000.0
 
             if plan["display"]:
                 cv2.imshow("Edge Traffic Vision", annotated)
@@ -923,7 +966,10 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
                 key = -1
 
             end_to_end_ms = (
-                time.perf_counter_ns() - frame_start
+                time.perf_counter_ns() - processing_start
+            ) / 1_000_000.0
+            source_to_output_ms = (
+                time.perf_counter_ns() - source_to_output_start
             ) / 1_000_000.0
 
             frame_count += 1
@@ -939,11 +985,25 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
                 per_class_counts.setdefault(class_name, 0)
                 per_class_counts[class_name] += 1
 
+            is_warmup = frame_count <= plan["warmup_frames"]
+
+            if is_warmup:
+                warmup_frames_processed += 1
+            else:
+                measured_frames += 1
+                measured_processing_total_ms += end_to_end_ms
+
+            decode_values.append(decode_ms)
             preprocess_values.append(preprocess_ms)
             inference_values.append(inference_ms)
             postprocess_values.append(postprocess_ms)
             render_values.append(render_ms)
+
+            if write_ms is not None:
+                write_values.append(write_ms)
+
             end_to_end_values.append(end_to_end_ms)
+            source_to_output_values.append(source_to_output_ms)
 
             if key == ord("q"):
                 break
@@ -969,6 +1029,36 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
             raise RuntimeError("Temporary annotated video was not created.")
 
         os.replace(temporary_video, video_path)
+
+    measurement_start_index = (
+        warmup_frames_processed
+        if frame_count > warmup_frames_processed
+        else 0
+    )
+    warmup_fallback_used = (
+        measurement_start_index == 0
+        and warmup_frames_processed > 0
+    )
+
+    measured_decode_values = decode_values[measurement_start_index:]
+    measured_preprocess_values = (
+        preprocess_values[measurement_start_index:]
+    )
+    measured_inference_values = (
+        inference_values[measurement_start_index:]
+    )
+    measured_postprocess_values = (
+        postprocess_values[measurement_start_index:]
+    )
+    measured_render_values = render_values[measurement_start_index:]
+    measured_write_values = write_values[measurement_start_index:]
+    measured_end_to_end_values = (
+        end_to_end_values[measurement_start_index:]
+    )
+    measured_source_to_output_values = (
+        source_to_output_values[measurement_start_index:]
+    )
+    measured_frame_count = len(measured_end_to_end_values)
 
     report = {
         "created_at_utc": datetime.now(UTC).isoformat(),
@@ -1007,6 +1097,7 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
             "iou": plan["iou"],
             "max_detections": plan["max_detections"],
             "max_frames": plan["max_frames"],
+            "warmup_frames": plan["warmup_frames"],
             "codec": plan["codec"],
             "display": plan["display"],
             "draw_labels": plan["draw_labels"],
@@ -1014,6 +1105,10 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
         },
         "results": {
             "frames_processed": frame_count,
+            "warmup_frames_configured": plan["warmup_frames"],
+            "warmup_frames_processed": warmup_frames_processed,
+            "frames_measured": measured_frame_count,
+            "warmup_fallback_used": warmup_fallback_used,
             "detections_total": total_detections,
             "detections_per_frame": total_detections / frame_count,
             "detections_per_class": per_class_counts,
@@ -1023,12 +1118,31 @@ def run_video_inference(plan: dict[str, Any]) -> VideoInferenceResult:
             ),
         },
         "latency": {
-            "preprocess": calculate_latency_statistics(preprocess_values),
-            "inference": calculate_latency_statistics(inference_values),
-            "postprocess": calculate_latency_statistics(postprocess_values),
-            "render": calculate_latency_statistics(render_values),
+            "decode": calculate_latency_statistics(
+                measured_decode_values
+            ),
+            "preprocess": calculate_latency_statistics(
+                measured_preprocess_values
+            ),
+            "inference": calculate_latency_statistics(
+                measured_inference_values
+            ),
+            "postprocess": calculate_latency_statistics(
+                measured_postprocess_values
+            ),
+            "render": calculate_latency_statistics(
+                measured_render_values
+            ),
+            "write": (
+                calculate_latency_statistics(measured_write_values)
+                if measured_write_values
+                else None
+            ),
             "end_to_end_processing": calculate_latency_statistics(
-                end_to_end_values
+                measured_end_to_end_values
+            ),
+            "source_to_output": calculate_latency_statistics(
+                measured_source_to_output_values
             ),
         },
     }
@@ -1071,13 +1185,18 @@ def run_command(
     result = run_video_inference(plan)
     summary = result.report["results"]
     end_to_end = result.report["latency"]["end_to_end_processing"]
+    source_to_output = result.report["latency"]["source_to_output"]
 
     print()
     print("ONNX video inference completed.")
     print(f"Frames processed: {summary['frames_processed']}")
+    print(f"Frames measured: {summary['frames_measured']}")
     print(f"Total detections: {summary['detections_total']}")
     print(f"Completion reason: {summary['completion_reason']}")
     print(f"Processing FPS: {end_to_end['throughput_fps']}")
+    print(
+        f"Source-to-output FPS: {source_to_output['throughput_fps']}"
+    )
     print(f"Annotated video: {result.video_path}")
     print(f"JSON report: {result.report_path}")
 

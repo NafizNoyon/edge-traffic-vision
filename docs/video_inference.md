@@ -55,6 +55,7 @@ edge-traffic-video --config configs/video_inference.yaml --source input.mp4 --ou
 | Confidence threshold | 0.20 |
 | NMS IoU threshold | 0.60 |
 | Maximum detections | 300 |
+| Warm-up frames | 5 |
 | Default source | Camera index 0 |
 | Codec | mp4v |
 | Display window | Disabled |
@@ -144,6 +145,16 @@ The JSON report includes:
 - Completed output is moved atomically into its final path.
 - Camera capture, video writer, and display windows are released.
 - A zero-frame source is treated as a runtime failure.
+
+## Optimization
+
+The pipeline now excludes configurable warm-up frames, records
+decode and video-writing latency separately, reports complete
+source-to-output latency, and calculates running FPS using
+constant-time running totals.
+
+See [End-to-End Video Pipeline Optimization](video_optimization.md)
+for the thread audit, validation, and remaining limitations.
 
 ## Limitations
 
