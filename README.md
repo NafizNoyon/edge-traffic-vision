@@ -41,6 +41,7 @@ performance, and deployment-oriented engineering.
 - Versioned training-readiness reports and CPU smoke-training CLI
 - Reproducible ONNX export with graph and runtime validation
 - Controlled PyTorch-vs-ONNX Runtime raw-backend benchmarking
+- Deterministic severity-based low-light, blur, and noise evaluation
 
 ## Dataset Ingestion
 
@@ -155,6 +156,27 @@ a 3.317x mean-latency speedup for ONNX Runtime on the local CPU.
 See [ONNX Export and CPU Backend Benchmark](docs/onnx_deployment.md)
 for artifact metadata, methodology, results, and limitations.
 
+## Robustness Evaluation
+
+Validate the evaluation plan without writing outputs:
+
+~~~powershell
+edge-traffic-robustness --config configs/robustness_evaluation.yaml --preflight-only
+~~~
+
+Run the ten-condition evaluation:
+
+~~~powershell
+edge-traffic-robustness --config configs/robustness_evaluation.yaml
+~~~
+
+The controlled 500-image evaluation found Gaussian noise to be
+the largest measured robustness weakness.
+Severe Gaussian noise reduced mAP50 by 39.71% and mAP50-95 by 41.24% relative to the clean run.
+
+See [Deterministic Robustness Evaluation](docs/robustness_evaluation.md)
+for corruption definitions, reproducibility, results, and limitations.
+
 ## Benchmarking
 
 The project includes a reproducible repeated-run inference benchmark.
@@ -186,11 +208,12 @@ Completed milestones:
 10. Confidence-threshold operating-point selection
 11. Reproducible ONNX export and artifact validation
 12. Controlled PyTorch-vs-ONNX Runtime CPU benchmarking
+13. Deterministic severity-based robustness evaluation
 
 Current milestone:
 
 ```text
-onnx deployment -> robustness evaluation -> real-time video inference
+robustness evaluation completed -> real-time video inference -> end-to-end optimization
 ```
 
 ## Planned Technology Stack
