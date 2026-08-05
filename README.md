@@ -44,6 +44,7 @@ performance, and deployment-oriented engineering.
 - Deterministic severity-based low-light, blur, and noise evaluation
 - Config-driven ONNX Runtime video and camera inference
 - Warm-up-aware end-to-end video pipeline profiling
+- Representative multi-scene 360p, 720p, and 1080p video validation
 
 ## Dataset Ingestion
 
@@ -216,6 +217,23 @@ throughput, and calculates running FPS using running totals.
 See [End-to-End Video Pipeline Optimization](docs/video_optimization.md)
 for the audit, implementation, validation, and limitations.
 
+## Representative Multi-Scene Video Validation
+
+The optimized video pipeline was validated using 60 distinct real
+BDD100K road images at 360p, 720p, and 1080p.
+
+Each resolution produced and decoded 60 annotated frames, excluded
+five warm-up frames, reported 55 measured frames, and preserved
+complete component and source-to-output latency statistics.
+
+Detection totals are reported per resolution rather than required to
+be identical because source resizing and MP4 encoding alter pixels
+before the fixed 320 x 320 detector preprocessing stage.
+
+See [Representative Multi-Scene Video Validation](docs/video_validation.md)
+for methodology, measurements, automated checks, interpretation, and
+remaining continuous-video limitations.
+
 ## Benchmarking
 
 The project includes a reproducible repeated-run inference benchmark.
@@ -250,11 +268,12 @@ Completed milestones:
 13. Deterministic severity-based robustness evaluation
 14. Config-driven ONNX Runtime video inference
 15. Warm-up-aware end-to-end video pipeline optimization
+16. Representative multi-scene and resolution video validation
 
 Current milestone:
 
 ```text
-end-to-end optimization completed -> real-world validation -> Docker packaging
+representative multi-scene validation completed -> continuous road-video or webcam validation -> Docker packaging
 ```
 
 ## Planned Technology Stack
