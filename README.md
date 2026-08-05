@@ -43,6 +43,7 @@ performance, and deployment-oriented engineering.
 - Controlled PyTorch-vs-ONNX Runtime raw-backend benchmarking
 - Deterministic severity-based low-light, blur, and noise evaluation
 - Config-driven ONNX Runtime video and camera inference
+- Warm-up-aware end-to-end video pipeline profiling
 
 ## Dataset Ingestion
 
@@ -203,6 +204,18 @@ must not be treated as complete real-road application performance.
 See [Config-Driven ONNX Video Inference](docs/video_inference.md)
 for commands, architecture, smoke-test evidence, and limitations.
 
+## Video Pipeline Optimization
+
+A controlled thread-count audit retained eight ONNX Runtime threads
+and identified inference as the dominant component.
+
+The pipeline now excludes five warm-up frames, measures decode and
+video-writing latency separately, reports complete source-to-output
+throughput, and calculates running FPS using running totals.
+
+See [End-to-End Video Pipeline Optimization](docs/video_optimization.md)
+for the audit, implementation, validation, and limitations.
+
 ## Benchmarking
 
 The project includes a reproducible repeated-run inference benchmark.
@@ -236,11 +249,12 @@ Completed milestones:
 12. Controlled PyTorch-vs-ONNX Runtime CPU benchmarking
 13. Deterministic severity-based robustness evaluation
 14. Config-driven ONNX Runtime video inference
+15. Warm-up-aware end-to-end video pipeline optimization
 
 Current milestone:
 
 ```text
-video inference completed -> end-to-end optimization -> Docker packaging
+end-to-end optimization completed -> real-world validation -> Docker packaging
 ```
 
 ## Planned Technology Stack
