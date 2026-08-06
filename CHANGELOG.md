@@ -12,8 +12,7 @@ readiness.
 
 - Continuous road-video validation using a naturally changing video source
 - Final decision on whether version 0.1.0 is a normal or prerelease release
-
-## [0.1.0] - 2026-08-06
+- Convert this section to a dated 0.1.0 entry immediately before tagging
 
 ### Added
 
@@ -32,6 +31,8 @@ readiness.
 - GitHub Actions tests, linting, Docker build, and smoke validation
 - Release metadata, release notes, checklist, and package-build workflow
 - MIT License and SPDX package metadata
+- Tag-only release workflow with tag-to-commit verification
+- Pull-request and main-branch package preflight validation
 
 ### Verified engineering results
 
