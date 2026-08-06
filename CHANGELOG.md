@@ -11,7 +11,6 @@ readiness.
 ### Pending
 
 - Continuous road-video validation using a naturally changing video source
-- Repository license selection and addition
 - Final decision on whether version 0.1.0 is a normal or prerelease release
 
 ## [0.1.0] - 2026-08-06
@@ -32,6 +31,7 @@ readiness.
 - CPU-only, non-root Docker packaging
 - GitHub Actions tests, linting, Docker build, and smoke validation
 - Release metadata, release notes, checklist, and package-build workflow
+- MIT License and SPDX package metadata
 
 ### Verified engineering results
 
@@ -54,4 +54,3 @@ readiness.
 - Results are based on a limited balanced pilot rather than full-scale
   production training
 - The current runtime is CPU-only
-- The repository license has not yet been selected

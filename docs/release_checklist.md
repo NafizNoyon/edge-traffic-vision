@@ -5,7 +5,7 @@ request does not create a tag or GitHub Release.
 
 ## Blocking decisions
 
-- [ ] Select and add an appropriate repository license
+- [x] Select and add the MIT License
 - [ ] Complete continuous road-video validation using a user-supplied MP4,
       or explicitly classify version 0.1.0 as a prerelease
 - [ ] Review model and dataset redistribution restrictions
@@ -19,6 +19,8 @@ request does not create a tag or GitHub Release.
 - [ ] Ruff passes
 - [ ] Docker build and smoke job passes
 - [ ] Package version equals `0.1.0`
+- [ ] Package metadata declares SPDX license expression `MIT`
+- [ ] Built distributions include the `LICENSE` file
 - [ ] Package `__version__` equals `0.1.0`
 - [ ] Changelog contains the `0.1.0` entry
 - [ ] Release workflow validates the tag against package metadata

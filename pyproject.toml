@@ -7,6 +7,8 @@ name = "edge-traffic-vision"
 version = "0.1.0"
 description = "Edge-oriented traffic sign and road-object detection system."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 authors = [
     { name = "Nafiz Noyon" }
