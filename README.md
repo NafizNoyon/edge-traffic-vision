@@ -14,7 +14,7 @@ performance, and deployment-oriented engineering.
 - Release stage: engineering-preview preparation
 - Public GitHub Release: not published
 - Continuous road-video validation: pending until a suitable MP4 is supplied
-- Repository license selection: pending
+- Repository license: MIT
 - Model, dataset, video, and generated report artifacts: not bundled
 
 Release preparation is documented in
@@ -304,14 +304,24 @@ Completed milestones:
 16. Representative multi-scene and resolution video validation
 17. CPU-only non-root Docker packaging and CI image validation
 18. Versioned release metadata and package-build preparation
+19. MIT License and SPDX package metadata
 
 Current milestone:
 
 ```text
-release preparation in progress -> continuous road-video validation -> v0.1.0 release decision
+MIT licensing completed -> continuous road-video validation -> v0.1.0 release decision
 ```
 
 ## Planned Technology Stack
 
 Python, OpenCV, PyTorch, Ultralytics, NumPy, Pandas, ONNX, ONNX Runtime,
 TensorRT, Docker, and GitHub Actions.
+
+## License
+
+The source code in this repository is licensed under the
+[MIT License](LICENSE).
+
+BDD100K data, trained model artifacts, external videos, and other
+third-party resources remain subject to their respective licenses,
+access rules, and redistribution terms.

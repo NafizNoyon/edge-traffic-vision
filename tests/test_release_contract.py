@@ -101,7 +101,8 @@ def test_changelog_contains_release_and_pending_work() -> None:
     assert "## [Unreleased]" in text
     assert "## [0.1.0] - 2026-08-06" in text
     assert "Continuous road-video validation" in text
-    assert "repository license" in text.lower()
+    assert "MIT License and SPDX package metadata" in text
+    assert "Repository license selection and addition" not in text
     assert "3.317x" in text
 
 
@@ -119,10 +120,7 @@ def test_release_notes_and_checklist_are_conservative() -> None:
     assert "does not bundle" in notes
     assert "continuous road-video validation" in notes.lower()
 
-    assert (
-        "Select and add an appropriate repository license"
-        in checklist
-    )
+    assert "- [x] Select and add the MIT License" in checklist
     assert "--prerelease" in checklist
     assert "git tag -a v0.1.0" in checklist
     assert "gh release create v0.1.0" in checklist
@@ -166,5 +164,5 @@ def test_readme_exposes_release_status_and_blockers() -> None:
     assert "## Release Status" in text
     assert "Package metadata version: `0.1.0`" in text
     assert "Continuous road-video validation" in text
-    assert "license selection" in text.lower()
-    assert "release preparation in progress" in text
+    assert "Repository license: MIT" in text
+    assert "MIT licensing completed" in text
