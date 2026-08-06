@@ -1,7 +1,7 @@
 # Release Checklist
 
-This checklist prepares version `0.1.0`. Creating the preparation pull
-request does not create a tag or GitHub Release.
+This checklist prepares version `0.1.0`. Completing preparation work does
+not create a tag or GitHub Release.
 
 ## Blocking decisions
 
@@ -16,18 +16,34 @@ request does not create a tag or GitHub Release.
 
 - [ ] `main` is clean and synchronized with `origin/main`
 - [ ] Full Pytest suite passes
-- [ ] Ruff passes
+- [ ] Ruff passes for `src`, `tests`, and `scripts`
+- [ ] Package preflight job passes
 - [ ] Docker build and smoke job passes
 - [ ] Package version equals `0.1.0`
 - [ ] Package metadata declares SPDX license expression `MIT`
 - [ ] Built distributions include the `LICENSE` file
 - [ ] Package `__version__` equals `0.1.0`
-- [ ] Changelog contains the `0.1.0` entry
-- [ ] Release workflow validates the tag against package metadata
+- [ ] Changelog release content remains under `## [Unreleased]`
+- [ ] Release workflow is triggered only by version tags
+- [ ] Release workflow verifies that the tag points to the checked-out commit
+- [ ] Release workflow validates package metadata and built artifacts
+
+## Changelog finalization
+
+Immediately before creating the release tag:
+
+1. Add a new empty `## [Unreleased]` section.
+2. Convert the prepared section to
+   `## [0.1.0] - YYYY-MM-DD`.
+3. Remove the pending changelog-finalization item.
+4. Run the full test, lint, and package-preflight validation again.
+
+Do not insert the final release date before the release decision is made.
 
 ## Tag preparation
 
-Run these commands only after every blocking decision is resolved:
+Run these commands only after every blocking decision is resolved and the
+changelog is finalized:
 
 ```powershell
 git switch main
@@ -40,12 +56,16 @@ git push origin v0.1.0
 
 The `Release Package` workflow will:
 
-1. Verify that the tag matches package metadata.
-2. Build the source distribution and wheel.
-3. Validate both distributions with Twine.
-4. Install the wheel without dependencies.
-5. Verify the installed package version.
-6. Upload the distributions as a workflow artifact.
+1. Check out complete Git history and tags.
+2. Verify that `v0.1.0` points to the checked-out commit.
+3. Verify that the tag matches package and source versions.
+4. Build the source distribution and wheel.
+5. Validate both distributions with Twine.
+6. Verify package name, version, MIT metadata, and license contents.
+7. Reject bundled model and video artifacts.
+8. Install the wheel in a clean virtual environment.
+9. Verify the installed package version.
+10. Upload the distributions as a workflow artifact.
 
 ## GitHub Release creation
 

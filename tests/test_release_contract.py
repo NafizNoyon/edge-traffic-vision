@@ -1,4 +1,5 @@
 import ast
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -31,6 +32,17 @@ RELEASE_WORKFLOW = (
     / "workflows"
     / "release.yml"
 )
+CI_WORKFLOW = (
+    PROJECT_ROOT
+    / ".github"
+    / "workflows"
+    / "ci.yml"
+)
+RELEASE_VALIDATOR = (
+    PROJECT_ROOT
+    / "scripts"
+    / "verify_release_artifacts.py"
+)
 
 
 def load_metadata() -> dict:
@@ -39,9 +51,9 @@ def load_metadata() -> dict:
     )
 
 
-def load_workflow() -> dict:
+def load_workflow(path: Path) -> dict:
     return yaml.safe_load(
-        RELEASE_WORKFLOW.read_text(encoding="utf-8")
+        path.read_text(encoding="utf-8")
     )
 
 
@@ -53,6 +65,32 @@ def workflow_trigger(workflow: dict) -> dict:
 
     assert isinstance(trigger, dict)
     return trigger
+
+
+def commands_for(job: dict) -> str:
+    return "\n".join(
+        str(step.get("run", ""))
+        for step in job["steps"]
+    )
+
+
+def actions_for(job: dict) -> set[str]:
+    return {
+        str(step.get("uses", ""))
+        for step in job["steps"]
+        if "uses" in step
+    }
+
+
+def step_named(job: dict, name: str) -> dict:
+    matches = [
+        step
+        for step in job["steps"]
+        if step.get("name") == name
+    ]
+
+    assert len(matches) == 1
+    return matches[0]
 
 
 def test_release_metadata_contract() -> None:
@@ -95,14 +133,18 @@ def test_source_version_matches_project_metadata() -> None:
     assert source_version == load_metadata()["project"]["version"]
 
 
-def test_changelog_contains_release_and_pending_work() -> None:
+def test_changelog_keeps_release_content_unreleased() -> None:
     text = CHANGELOG.read_text(encoding="utf-8")
 
     assert "## [Unreleased]" in text
-    assert "## [0.1.0] - 2026-08-06" in text
+    assert "## [0.1.0] -" not in text
+    assert (
+        "Convert this section to a dated 0.1.0 entry"
+        in text
+    )
     assert "Continuous road-video validation" in text
     assert "MIT License and SPDX package metadata" in text
-    assert "Repository license selection and addition" not in text
+    assert "Tag-only release workflow" in text
     assert "3.317x" in text
 
 
@@ -118,44 +160,93 @@ def test_release_notes_and_checklist_are_conservative() -> None:
         in normalized_notes
     )
     assert "does not bundle" in notes
-    assert "continuous road-video validation" in notes.lower()
+    assert (
+        "continuous road-video validation"
+        in notes.lower()
+    )
 
     assert "- [x] Select and add the MIT License" in checklist
+    assert "## Changelog finalization" in checklist
+    assert "Do not insert the final release date" in checklist
+    assert "Package preflight job passes" in checklist
     assert "--prerelease" in checklist
     assert "git tag -a v0.1.0" in checklist
     assert "gh release create v0.1.0" in checklist
 
 
-def test_release_workflow_builds_without_publishing() -> None:
-    workflow = load_workflow()
+def test_release_workflow_is_tag_only_and_non_publishing() -> None:
+    workflow = load_workflow(RELEASE_WORKFLOW)
     trigger = workflow_trigger(workflow)
     package_job = workflow["jobs"]["package"]
 
-    commands = "\n".join(
-        str(step.get("run", ""))
-        for step in package_job["steps"]
+    commands = commands_for(package_job)
+    actions = actions_for(package_job)
+    checkout = step_named(
+        package_job,
+        "Checkout tagged commit",
     )
 
-    actions = {
-        str(step.get("uses", ""))
-        for step in package_job["steps"]
-        if "uses" in step
-    }
-
     assert trigger["push"]["tags"] == ["v*.*.*"]
+    assert "workflow_dispatch" not in trigger
+    assert checkout["with"]["fetch-depth"] == 0
     assert package_job["runs-on"] == "ubuntu-latest"
     assert workflow["permissions"]["contents"] == "read"
 
+    assert "refs/tags/" in commands
+    assert "git rev-parse HEAD" in commands
+    assert "verify_release_artifacts.py" in commands
+    assert "--expected-tag" in commands
     assert "python -m build" in commands
     assert "python -m twine check dist/*" in commands
-    assert "Tag mismatch" in commands
+    assert ".release-venv/bin/python" in commands
     assert "Installed version" in commands
-    assert "ast.literal_eval" in commands
     assert "actions/upload-artifact@v4" in actions
 
     assert "exec(" not in commands
     assert "pypi" not in commands.lower()
     assert "gh release create" not in commands
+
+
+def test_ci_runs_package_preflight() -> None:
+    workflow = load_workflow(CI_WORKFLOW)
+    package_job = workflow["jobs"]["package"]
+
+    commands = commands_for(package_job)
+
+    assert package_job["name"] == "Package preflight"
+    assert package_job["needs"] == "quality"
+    assert package_job["runs-on"] == "ubuntu-latest"
+
+    assert "verify_release_artifacts.py" in commands
+    assert "python -m build" in commands
+    assert "python -m twine check dist/*" in commands
+    assert "--dist-dir dist" in commands
+    assert ".package-venv/bin/python" in commands
+    assert "Installed version" in commands
+
+
+def test_release_validator_checks_artifact_contract() -> None:
+    text = RELEASE_VALIDATOR.read_text(encoding="utf-8")
+
+    assert "License-Expression" in text
+    assert "License-File" in text
+    assert "FORBIDDEN_ARTIFACT_SUFFIXES" in text
+    assert '".onnx"' in text
+    assert '".pt"' in text
+    assert '".mp4"' in text
+    assert "zipfile.ZipFile" in text
+    assert "tarfile.open" in text
+    assert "exec(" not in text
+
+
+def test_release_validator_normalizes_platform_line_endings() -> None:
+    namespace = runpy.run_path(str(RELEASE_VALIDATOR))
+    normalize = namespace["normalize_line_endings"]
+
+    assert (
+        normalize("MIT License\r\nLine two\rLine three\n")
+        == "MIT License\nLine two\nLine three\n"
+    )
 
 
 def test_readme_exposes_release_status_and_blockers() -> None:
